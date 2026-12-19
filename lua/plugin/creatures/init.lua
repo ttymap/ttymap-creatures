@@ -8,7 +8,7 @@ local M = {}
 local KINDS = {
     "dragon", "blue_whale", "whale", "wyvern", "phoenix", "cranes", "kraken", "pegasus", "griffin", "mantas",
     "airship", "sky_ship", "mothership", "balloons",
-    "fireworks", "aurora", "meteors", "tornado",
+    "fireworks", "aurora", "meteors", "tornado", "thundercloud", "rainbow", "sakura",
     "sky_castle", "torii", "robot", "buddha",
 }
 -- Palette names, so setup loads no model: they draw with the flight plugin,
@@ -32,6 +32,9 @@ local NAMES = {
     aurora = "Aurora",
     meteors = "Meteors",
     tornado = "Tornado",
+    thundercloud = "Thundercloud",
+    rainbow = "Rainbow",
+    sakura = "Sakura",
     sky_castle = "Sky castle",
     torii = "Floating torii",
     robot = "Giant robot",
@@ -118,6 +121,7 @@ local STOPS = {
     { "pegasus", 45, 10, nil, "Pegasus: a winged horse galloping on the air" },
     { "griffin", 45, 10, nil, "Griffin: an eagle's head and wings on a lion's body" },
     { "cranes", 80, 10, nil, "Cranes: seven red-crowned cranes in a V" },
+    { "sakura", 260, 0, nil, "Sakura: a swirl of cherry petals on the wind" },
     { "balloons", 330, 0, nil, "Balloons: a festival drifting at different heights" },
     { "sky_ship", 130, 30, nil, "Sky ship: three masts, and wings to sail the sky" },
     { "airship", 240, 130, nil, "Airship: 120 m, turning propellers and blinking lights" },
@@ -128,6 +132,8 @@ local STOPS = {
     { "buddha", 170, 0, 25, "Great Buddha: seated on a lotus throne" },
     { "tornado", 1000, 0, 320, "Tornado: a twisting funnel from a dark cloud" },
     { "fireworks", 450, 120, nil, "Fireworks: shells that burst into chrysanthemums" },
+    { "rainbow", 1500, 0, 330, "Rainbow: seven bands, its feet on the land" },
+    { "thundercloud", 1500, 0, 450, "Thundercloud: an anvil-topped storm, lightning forking to the ground" },
 }
 local ROW_AHEAD = 700
 local ORBIT, MOVE, SWEEP = 10, 3, 120 -- seconds round each, seconds between, degrees round

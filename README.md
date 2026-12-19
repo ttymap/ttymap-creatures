@@ -27,7 +27,7 @@ Open the palette with `:`.
 |---|---|
 | **Creature: Dragon** (and the others) | While you [fly](https://github.com/Kohei-Wada/ttymap/blob/main/docs/flight.md), it keeps you company; run it again to send it away |
 | **Creatures: show all ahead** | Holds the six animals in a row 250 m ahead of the camera, 120 m above the ground; run it again to clear them |
-| **Creatures: tour** | Sets them out in a row 700 m ahead and flies the camera round each in turn, naming it as it goes, about four minutes in all (the aurora and the meteors fill the sky, so they are left out); run it again to stop |
+| **Creatures: tour** | Sets them out in a row 700 m ahead and flies the camera round each in turn, naming it as it goes, about five minutes in all (the aurora and the meteors fill the sky, so they are left out); run it again to stop |
 
 ### Ride the dragon
 
@@ -78,6 +78,9 @@ fly. The nearest camera step puts you between its antlers.
 | ![Aurora](assets/aurora.png) | **Aurora** — green curtains of light with a pink fringe, folding and rippling high ahead. |
 | ![Meteors](assets/meteors.png) | **Meteors** — shooting stars that streak down the sky ahead and burn out. |
 | ![Tornado](assets/tornado.png) | **Tornado** — a twisting funnel down from a dark cloud to the ground, debris whirling round its foot. |
+| ![Thundercloud](assets/thundercloud.png) | **Thundercloud** — a dark cumulonimbus with an anvil top and a veil of rain; jagged, forking lightning strikes the ground every few seconds, sometimes twice, and lights up the cloud. |
+| ![Rainbow](assets/rainbow.png) | **Rainbow** — an arc of seven bands 1.4 km across, red to violet, its feet on the land. |
+| ![Sakura](assets/sakura.png) | **Sakura** — a storm of cherry petals in pale pinks, tumbling and swirling round on the wind as they fall. |
 | ![Floating torii](assets/torii.png) | **Floating torii** — a great vermilion gate on a slab of stone, swaying gently in the sky. |
 | ![Giant robot](assets/robot.png) | **Giant robot** — 67 m of white armour striding across the land, arms swinging, visor glowing. |
 | ![Great Buddha](assets/buddha.png) | **Great Buddha** — seated on a lotus throne in weathered bronze, with a golden halo. |
