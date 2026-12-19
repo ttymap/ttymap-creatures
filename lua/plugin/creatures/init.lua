@@ -4,9 +4,11 @@
 
 local M = {}
 
-local KINDS = { "dragon", "blue_whale", "whale", "wyvern", "phoenix" }
+local KINDS = { "dragon", "blue_whale", "whale", "wyvern", "phoenix", "cranes", "airship", "fireworks", "sky_castle" }
+-- The ones the row holds: the rest are too big for it, or not a thing to line up.
+local LINED = { "dragon", "blue_whale", "whale", "wyvern", "phoenix", "cranes" }
 -- Metres right of the row's centre; each faces right, along the row.
-local ROW = { dragon = -220, blue_whale = -140, whale = -50, wyvern = 40, phoenix = 130 }
+local ROW = { dragon = -220, blue_whale = -140, whale = -50, wyvern = 40, phoenix = 130, cranes = 200 }
 local AHEAD, ABOVE = 250, 120
 
 local function companion(kind)
@@ -46,7 +48,7 @@ local function gallery()
     local cam = ttymap.map.camera()
     local clon, clat = offset(cam.lon, cam.lat, cam.heading, 0, AHEAD)
     show = { row = {} }
-    for _, kind in ipairs(KINDS) do
+    for _, kind in ipairs(LINED) do
         local lon, lat = offset(cam.lon, cam.lat, cam.heading, ROW[kind], AHEAD)
         show.row[#show.row + 1] = {
             creature = require("plugin.creatures." .. kind).new(true),

@@ -26,7 +26,7 @@ Open the palette with `:`.
 | Command | What it does |
 |---|---|
 | **Creature: Dragon** (and the others) | While you [fly](https://github.com/Kohei-Wada/ttymap/blob/main/docs/flight.md), it keeps you company; run it again to send it away |
-| **Creatures: show all ahead** | Holds every creature in a row 250 m ahead of the camera, 120 m above the ground; run it again to clear them |
+| **Creatures: show all ahead** | Holds the creatures in a row (all but the airship, the fireworks and the castle) 250 m ahead of the camera, 120 m above the ground; run it again to clear them |
 
 ### Ride the dragon
 
@@ -63,6 +63,10 @@ fly. The nearest camera step puts you between its antlers.
 | ![Whale](assets/whale.png) | **Whale** — 46 m, long flippers, a pale throat; it beats its flukes and blows every 12 seconds. |
 | ![Wyvern](assets/wyvern.png) | **Wyvern** — bat wings that beat from the shoulder, harder as it climbs, held out as it dives; it banks into its turns as it circles you. |
 | ![Phoenix](assets/phoenix.png) | **Phoenix** — golden wings tipped with flame, a crest, and five long tail plumes that ripple behind it. |
+| ![Cranes](assets/cranes.png) | **Cranes** — seven red-crowned cranes in a V, drawn larger than life, wings beating out of step. |
+| ![Airship](assets/airship.png) | **Airship** — a 120 m silver rigid airship: red fins, a gondola with engine pods, turning propellers and blinking lights. |
+| ![Fireworks](assets/fireworks.png) | **Fireworks** — shells climb on a spark and open into falling chrysanthemums, one after another, ahead of you. |
+| ![Sky castle](assets/sky_castle.png) | **Sky castle** — a floating island of rock with a walled castle and a waterfall off its rim, turning slowly. |
 
 ## License
 
