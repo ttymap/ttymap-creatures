@@ -11,6 +11,32 @@ local KINDS = {
     "fireworks", "aurora", "meteors", "tornado",
     "sky_castle", "torii", "robot", "buddha",
 }
+-- Palette names, so setup loads no model: they draw with the flight plugin,
+-- which may not be on the path yet when this one is set up.
+local NAMES = {
+    dragon = "Dragon",
+    blue_whale = "Blue whale",
+    whale = "Whale",
+    wyvern = "Wyvern",
+    phoenix = "Phoenix",
+    cranes = "Cranes",
+    kraken = "Kraken",
+    pegasus = "Pegasus",
+    griffin = "Griffin",
+    mantas = "Manta rays",
+    airship = "Airship",
+    sky_ship = "Sky ship",
+    mothership = "Mothership",
+    balloons = "Balloons",
+    fireworks = "Fireworks",
+    aurora = "Aurora",
+    meteors = "Meteors",
+    tornado = "Tornado",
+    sky_castle = "Sky castle",
+    torii = "Floating torii",
+    robot = "Giant robot",
+    buddha = "Great Buddha",
+}
 -- The ones the row holds: the rest are too big for it, or not a thing to line up.
 local LINED = { "dragon", "blue_whale", "whale", "wyvern", "phoenix", "cranes" }
 -- Metres right of the row's centre; each faces right, along the row.
@@ -195,7 +221,7 @@ end
 function M.setup()
     for _, kind in ipairs(KINDS) do
         ttymap.register_palette_command({
-            label = "Creature: " .. require("plugin.creatures." .. kind).name,
+            label = "Creature: " .. NAMES[kind],
             invoke = companion(kind),
         })
     end
