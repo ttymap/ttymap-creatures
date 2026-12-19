@@ -88,7 +88,8 @@ local function halo()
     return { s = s, f = f }
 end
 
-local SH = { figure = figure(), curls = curls(), lotus = lotus(), halo = halo() }
+local WOOD = "#8a6f4d"
+local SHAPE = kit.join({ { lotus(), WOOD }, { figure(), "#5f7d6e", false }, { curls(), "#4b6558", false }, { halo(), "#f4c542", false } })
 
 function M.new(pinned)
     local tps = kit.hooks()
@@ -104,11 +105,7 @@ function M.new(pinned)
         end
         -- faces back toward the viewer
         local pose = { lon = lon, lat = lat, alt = alt + 6, heading = (heading + 180) % 360, pitch = 0, roll = 0 }
-        sp.put("lotus", SH.lotus, "#8a6f4d", pose)
-        sp.put("figure", SH.figure, "#5f7d6e", pose)
-        sp.put("curls", SH.curls, "#4b6558", pose)
-        local glow = 0.85 + 0.15 * math.sin(G.t * 0.8)
-        sp.put("halo", SH.halo, glow > 0.92 and "#ffd95e" or "#f4c542", pose)
+        sp.put("buddha", SHAPE, WOOD, pose)
     end)
     tps.on_change(function(f) if not f then sp.clear() end end)
     return tps.creature()

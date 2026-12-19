@@ -75,7 +75,8 @@ local function rock()
     return { s = s, f = f }
 end
 
-local SH = { gate = gate(), kasagi = kasagi(), tablet = tablet(), rock = rock() }
+local RED, BLACK = "#d7261e", "#1b1b1b"
+local SHAPE = kit.join({ { rock(), "#6c757d", false }, { gate(), RED }, { kasagi(), BLACK, false }, { tablet(), BLACK, false } })
 
 function M.new(pinned)
     local tps = kit.hooks()
@@ -87,10 +88,7 @@ function M.new(pinned)
         local t = G.t
         local lon, lat, alt, heading = kit.follow(G, f, pinned, -120, 300, 10, 0.3)
         local pose = { lon = lon, lat = lat, alt = alt + 2 * math.sin(t * 0.5), heading = (heading + 90 + 4 * math.sin(t * 0.13)) % 360, pitch = 0, roll = 1.2 * math.sin(t * 0.37) }
-        sp.put("rock", SH.rock, "#6c757d", pose)
-        sp.put("gate", SH.gate, "#d7261e", pose)
-        sp.put("kasagi", SH.kasagi, "#1b1b1b", pose)
-        sp.put("tablet", SH.tablet, "#1b1b1b", pose)
+        sp.put("torii", SHAPE, RED, pose)
     end)
     tps.on_change(function(f) if not f then sp.clear() end end)
     return tps.creature()

@@ -77,10 +77,18 @@ local function wing(side)
     return { s = s, f = f }
 end
 
-local SH = { hull = hull(), rigging = rigging(), lw = wing(-1), rw = wing(1), flag = { s = {}, f = {} } }
-wire.face(SH.flag.f, { { 0, 0, 32 }, { 0, -6, 31 }, { 0, 0, 29.5 } })
-wire.seg(SH.flag.s, { 0, 0, 32 }, { 0, -6, 31 })
-local SAILS = { sails(0), sails(0.5), sails(1) }
+local SH = { lw = wing(-1), rw = wing(1) }
+local FLAG = { s = {}, f = {} }
+wire.face(FLAG.f, { { 0, 0, 32 }, { 0, -6, 31 }, { 0, 0, 29.5 } })
+local ROPE = "#3b2a1a"
+-- the whole ship but its wings, once for each filling of the sails
+local SHIPS = {}
+do
+    local h, r = hull(), rigging()
+    for i, gust in ipairs({ 0, 0.5, 1 }) do
+        SHIPS[i] = kit.join({ { h, "#7b4a26" }, { r, ROPE }, { FLAG, "#c1121f" }, { sails(gust), "#f1e6c8", false } })
+    end
+end
 
 function M.new(pinned)
     local tps = kit.hooks()
@@ -92,12 +100,9 @@ function M.new(pinned)
         local t = P.t
         local lon, lat, alt, heading = kit.follow(P, f, pinned, -150, 140, 20, 0.6)
         local pose = { lon = lon, lat = lat, alt = alt + 3 * math.sin(t * 0.6), heading = heading, pitch = 3 * math.sin(t * 0.6 + 1), roll = 4 * math.sin(t * 0.45) }
-        sp.put("hull", SH.hull, "#7b4a26", pose)
-        sp.put("rigging", SH.rigging, "#3b2a1a", pose)
-        sp.put("flag", SH.flag, "#c1121f", pose)
         local g = math.floor((math.sin(t * 0.7) + 1) * 1.49) + 1
-        if g ~= P.gust then sp.drop("sails"); P.gust = g end
-        sp.put("sails", SAILS[g], "#f1e6c8", pose)
+        if g ~= P.gust then sp.drop("ship"); P.gust = g end
+        sp.put("ship", SHIPS[g], ROPE, pose)
         local flap = 12 * math.sin(t * 1.4)
         for key, side in pairs({ lw = -1, rw = 1 }) do
             local l, a, z = kit.place({ lon = lon, lat = lat, alt = pose.alt, heading = heading }, side * 7, 2, -1)

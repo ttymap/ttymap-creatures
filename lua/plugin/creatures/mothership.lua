@@ -56,7 +56,8 @@ local function beam(k)
     return { s = s, f = {} }
 end
 
-local SH = { hull = hull(), dome = dome(), a = lights(true), b = lights(false) }
+local GREY = "#8d99ae"
+local SH = { saucer = kit.join({ { hull(), GREY }, { dome(), "#9ef0ff", false } }), a = lights(true), b = lights(false) }
 local BEAMS = {}
 for i = 1, 6 do BEAMS[i] = beam((i - 1) / 6) end
 
@@ -71,8 +72,7 @@ function M.new(pinned)
         local lon, lat, alt, heading = kit.follow(U, f, pinned, 0, 250, 260, 0.3)
         alt = alt + 4 * math.sin(t * 0.3)
         local pose = { lon = lon, lat = lat, alt = alt, heading = heading, pitch = 0, roll = 0 }
-        sp.put("hull", SH.hull, "#8d99ae", pose)
-        sp.put("dome", SH.dome, "#9ef0ff", pose)
+        sp.put("saucer", SH.saucer, GREY, pose)
         local spin = { lon = lon, lat = lat, alt = alt, heading = (heading + t * 25) % 360, pitch = 0, roll = 0 }
         local blink = math.floor(t * 2) % 2 == 0
         sp.put("a", SH.a, blink and "#ff4d6d" or "#7cf7ff", spin)

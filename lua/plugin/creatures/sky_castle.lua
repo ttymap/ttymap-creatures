@@ -114,7 +114,8 @@ local function falls(t)
     return { s = s, f = {} }
 end
 
-local SHAPES = { rock = rock(), grass = grass(), walls = walls(), roofs = roofs() }
+local STONE = "#d8d2c4"
+local ISLAND = kit.join({ { rock(), "#6b4f3a", false }, { grass(), "#4c9a4a", false }, { walls(), STONE }, { roofs(), "#2f5d9e" } })
 local FALLS = { falls(0), falls(0.35), falls(0.7) }
 
 function M.new(pinned)
@@ -137,10 +138,7 @@ function M.new(pinned)
             lon, lat, alt = K.lon, K.lat, K.alt
         end
         local pose = { lon = lon, lat = lat, alt = alt + 3 * math.sin(t * 0.35), heading = (f.heading + t * 4) % 360, pitch = 0, roll = 1.2 * math.sin(t * 0.25) }
-        sp.put("rock", SHAPES.rock, "#6b4f3a", pose)
-        sp.put("grass", SHAPES.grass, "#4c9a4a", pose)
-        sp.put("walls", SHAPES.walls, "#d8d2c4", pose)
-        sp.put("roofs", SHAPES.roofs, "#2f5d9e", pose)
+        sp.put("island", ISLAND, STONE, pose)
         local frame = math.floor(t / 0.15) % #FALLS + 1
         if frame ~= K.frame then sp.drop("falls"); K.frame = frame end
         sp.put("falls", FALLS[frame], "#bfe6ff", pose)

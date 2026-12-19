@@ -131,8 +131,11 @@ function M.new(pinned)
       return { s = s, f = f }
     end
 
-    local SH = { a = hide(0), b = hide(1), pleats = pleats(), stock = stock(), flukes = flukes(), spout = spout() }
-    local COL = { a = "#5d7f9e", b = "#4b6c8a", pleats = "#b9c8d6", stock = "#557796", flukes = "#43617c", spout = "#f1f8ff" }
+    local COL = { body = "#5d7f9e", stock = "#557796", flukes = "#43617c", spout = "#f1f8ff" }
+    local SH = {
+      body = kit.join({ { hide(0), COL.body }, { hide(1), "#4b6c8a" }, { pleats(), "#b9c8d6" } }),
+      stock = stock(), flukes = flukes(), spout = spout(),
+    }
 
     local function basis(heading, pitch)
       local h, p = math.rad(heading), math.rad(pitch)
@@ -151,7 +154,7 @@ function M.new(pinned)
     local function put(key, shape, color, pose)
       local m = B.models[key]
       if m then m:set(pose); return end
-      pose.segments, pose.faces, pose.color, pose.sea = shape.s, shape.f, color, true
+      pose.segments, pose.faces, pose.face_colors, pose.color, pose.sea = shape.s, shape.f, shape.c, color, true
       B.models[key] = ttymap.map.add_model(pose)
     end
     local function drop(key) if B.models[key] then B.models[key]:remove(); B.models[key] = nil end end
@@ -175,7 +178,7 @@ function M.new(pinned)
       local heading = (f.heading + (pinned and 0 or 5 * math.sin(t * 0.11 + 1))) % 360
       local pitch = 2.5 * math.cos(beat - 1.2)
       local roll = 3 * math.sin(t * 0.25)
-      for _, k in ipairs({ "a", "b", "pleats" }) do put(k, SH[k], COL[k], pose(lon, lat, alt, heading, pitch, roll)) end
+      put("body", SH.body, COL.body, pose(lon, lat, alt, heading, pitch, roll))
       -- tail stock bends at its root, the flukes bend further at its end
       local fwd = basis(heading, pitch)
       local root = shift({ lon = lon, lat = lat, alt = alt }, { -fwd[1] * 6, -fwd[2] * 6, -fwd[3] * 6 })

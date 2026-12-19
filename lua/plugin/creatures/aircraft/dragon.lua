@@ -3,7 +3,7 @@
 local plane = require("plugin.tps.plane")
 
 local P = require("plugin.creatures.dragon").parts
-local SHAPES, BODY, GOLD, N, STEP, LEGS_AT, radius = P.SHAPES, P.BODY, P.GOLD, P.N, P.STEP, P.LEGS_AT, P.radius
+local SHAPES, BODY, GOLD, N, STEP, radius = P.SHAPES, P.BODY, P.GOLD, P.N, P.STEP, P.radius
 local HEAD_GREEN = P.HEAD
 
 -- The body follows the head's path, drawn from the flight's own step.
@@ -15,7 +15,7 @@ local function tolla(p) return O.lon + p[1] / (111320 * O.c), O.lat + p[2] / 111
 local function put(key, shape, color, pose)
   local m = R.models[key]
   if m then m:set(pose); return end
-  pose.segments, pose.faces, pose.color, pose.sea = shape.s, shape.f, color, true
+  pose.segments, pose.faces, pose.face_colors, pose.color, pose.sea = shape.s, shape.f, shape.c, color, true
   R.models[key] = ttymap.map.add_model(pose)
 end
 
@@ -77,14 +77,12 @@ local function step(f)
     pts[i] = { pts[i][1] + (-dy / l) * amp * math.sin(ph), pts[i][2] + (dx / l) * amp * math.sin(ph), pts[i][3] + amp * 0.6 * math.cos(ph * 0.8) }
   end
   local hp = { lon = f.lon, lat = f.lat, alt = f.alt, heading = f.heading, pitch = f.pitch, roll = f.roll }
-  put("gold", SHAPES.gold, GOLD, cp(hp))
-  put("eyes", SHAPES.eyes, "#ff3030", cp(hp))
+  put("crown", SHAPES.crown, GOLD, hp)
   for i = 1, N do
     local hd, pt = orient(pts[i - 1], pts[i + 1])
     local lon, lat, alt = tolla(pts[i])
     local p = { lon = lon, lat = lat, alt = alt, heading = hd, pitch = pt, roll = 0 }
     put("b" .. i, SHAPES.body[i], BODY[i], cp(p))
-    if LEGS_AT[i] then put("l" .. i, SHAPES.legs[i], GOLD, cp(p)) end
     if i == N then put("fin", SHAPES.fin, GOLD, cp(p)) end
     if i == 4 then
       local r = radius(4)

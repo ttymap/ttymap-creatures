@@ -43,13 +43,18 @@ wire.face(FLAME.f, { { -0.6, 0, -4.5 }, { 0.6, 0, -4.5 }, { 0, 0, 0.5 } })
 wire.face(FLAME.f, { { 0, -0.6, -4.5 }, { 0, 0.6, -4.5 }, { 0, 0, 0.5 } })
 wire.seg(FLAME.s, { 0, 0, -4.5 }, { 0, 0, 0.5 })
 
-local SH = { a = envelope(true), b = envelope(false), basket = basket() }
+local BASKET = basket()
 -- right, ahead, up; the two colours of its gores
 local FLEET = {
     { 0, 0, 0, "#e63946", "#f1faee" }, { -70, 40, 35, "#ffb703", "#fb8500" }, { 60, 60, 20, "#2a9d8f", "#e9c46a" },
     { -30, 120, 60, "#6a4c93", "#ffca3a" }, { 110, 130, 45, "#1982c4", "#f1faee" }, { -120, 150, 10, "#8ac926", "#ff595e" },
     { 30, 200, 80, "#ff70a6", "#70d6ff" }, { -60, 240, 40, "#ffd166", "#06d6a0" },
 }
+local ENVELOPES = {}
+do
+    local a, b = envelope(true), envelope(false)
+    for i, c in ipairs(FLEET) do ENVELOPES[i] = kit.join({ { a, c[4] }, { b, c[5], false } }) end
+end
 
 function M.new(pinned)
     local tps = kit.hooks()
@@ -65,9 +70,8 @@ function M.new(pinned)
             local up = 8 * math.sin(t * 0.15 + i * 1.7)
             local bl, ba, bz = kit.place(origin, b[1], b[2], b[3] + up)
             local pose = { lon = bl, lat = ba, alt = bz, heading = (heading + i * 40 + t * 3) % 360, pitch = 0, roll = 1.5 * math.sin(t * 0.5 + i) }
-            sp.put(i .. "a", SH.a, b[4], pose)
-            sp.put(i .. "b", SH.b, b[5], pose)
-            sp.put(i .. "basket", SH.basket, "#8b5a2b", pose)
+            sp.put(i .. "envelope", ENVELOPES[i], b[4], pose)
+            sp.put(i .. "basket", BASKET, "#8b5a2b", pose)
             if (t + i * 0.9) % 5 < 1.2 then
                 sp.put(i .. "flame", FLAME, (t * 10) % 2 < 1 and "#ffb703" or "#ff5400", pose)
             else

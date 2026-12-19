@@ -29,7 +29,8 @@ local function wing(side)
     return { s = s, f = f }
 end
 
-local SHAPES = { plate = plate(), belly = belly(), lw = wing(-1), rw = wing(1) }
+local DARK = "#24324a"
+local SHAPES = { body = kit.join({ { plate(), DARK }, { belly(), "#dfe8ee", false } }), lw = wing(-1), rw = wing(1) }
 local SCHOOL = { { 0, 0, 0 }, { -22, -15, 4 }, { 20, -12, -3 }, { -8, -32, -6 }, { 14, -34, 5 } }
 
 function M.new(pinned)
@@ -52,10 +53,9 @@ function M.new(pinned)
                 return { lon = l, lat = a, alt = z, heading = heading, pitch = pitch, roll = roll }
             end
             local flap = 22 * math.sin(ph)
-            sp.put(i .. "plate", SHAPES.plate, "#24324a", base(0, 0))
-            sp.put(i .. "belly", SHAPES.belly, "#dfe8ee", base(0, 0))
-            sp.put(i .. "lw", SHAPES.lw, "#24324a", base(flap, -2.4))
-            sp.put(i .. "rw", SHAPES.rw, "#24324a", base(-flap, 2.4))
+            sp.put(i .. "body", SHAPES.body, DARK, base(0, 0))
+            sp.put(i .. "lw", SHAPES.lw, DARK, base(flap, -2.4))
+            sp.put(i .. "rw", SHAPES.rw, DARK, base(-flap, 2.4))
         end
     end)
     tps.on_change(function(f) if not f then sp.clear() end end)

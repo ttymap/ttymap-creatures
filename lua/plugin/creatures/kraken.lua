@@ -68,7 +68,8 @@ local function arms(t, open)
     return { s = s, f = f }
 end
 
-local SHAPES = { mantle = mantle(), eyes = eyes() }
+local RED = "#b5384f"
+local BODY = kit.join({ { mantle(), RED }, { eyes(), "#ffd23f", false } })
 
 function M.new(pinned)
     local tps = kit.hooks()
@@ -83,8 +84,7 @@ function M.new(pinned)
         local surge = pinned and 0 or (cyc < 0.75 and -cyc * 10 or 0)
         local lon, lat, alt, heading = kit.follow(K, f, pinned, 120, 160 + surge, -25 + 6 * math.sin(t * 0.2), 0.8)
         local pose = { lon = lon, lat = lat, alt = alt, heading = heading, pitch = 4 * math.sin(t * 0.3), roll = 0 }
-        sp.put("mantle", SHAPES.mantle, "#b5384f", pose)
-        sp.put("eyes", SHAPES.eyes, "#ffd23f", pose)
+        sp.put("body", BODY, RED, pose)
         sp.drop("arms")
         sp.put("arms", arms(t, open), "#9c2f45", { lon = lon, lat = lat, alt = alt, heading = heading, pitch = pose.pitch, roll = 0 })
     end)
