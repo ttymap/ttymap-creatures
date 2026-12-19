@@ -27,6 +27,7 @@ Open the palette with `:`.
 |---|---|
 | **Creature: Dragon** (and the others) | While you [fly](https://github.com/Kohei-Wada/ttymap/blob/main/docs/flight.md), it keeps you company; run it again to send it away |
 | **Creatures: show all ahead** | Holds the creatures in a row (all but the airship, the fireworks and the castle) 250 m ahead of the camera, 120 m above the ground; run it again to clear them |
+| **Creatures: tour** | Sets every creature out ahead and flies the camera round each in turn, naming it as it goes; run it again to stop |
 
 ### Ride the dragon
 
