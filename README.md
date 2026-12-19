@@ -26,8 +26,8 @@ Open the palette with `:`.
 | Command | What it does |
 |---|---|
 | **Creature: Dragon** (and the others) | While you [fly](https://github.com/Kohei-Wada/ttymap/blob/main/docs/flight.md), it keeps you company; run it again to send it away |
-| **Creatures: show all ahead** | Holds the creatures in a row (all but the airship, the fireworks and the castle) 250 m ahead of the camera, 120 m above the ground; run it again to clear them |
-| **Creatures: tour** | Sets every creature out ahead and flies the camera round each in turn, naming it as it goes; run it again to stop |
+| **Creatures: show all ahead** | Holds the six animals in a row 250 m ahead of the camera, 120 m above the ground; run it again to clear them |
+| **Creatures: tour** | Sets them out in a row 700 m ahead and flies the camera round each in turn, naming it as it goes, about four minutes in all (the aurora and the meteors fill the sky, so they are left out); run it again to stop |
 
 ### Ride the dragon
 
@@ -62,12 +62,25 @@ fly. The nearest camera step puts you between its antlers.
 | ![Dragon](assets/dragon.png) | **Dragon** — an eastern dragon, about 150 m: a jade body that coils as it swims, golden antlers, whiskers and mane, claws held forward around a pearl. |
 | ![Blue whale](assets/blue_whale.png) | **Blue whale** — 30 m: a flat head, throat pleats, a small dorsal fin far back, a tail that bends at the stock and the flukes, and a tall blow every 15 seconds. |
 | ![Whale](assets/whale.png) | **Whale** — 46 m, long flippers, a pale throat; it beats its flukes and blows every 12 seconds. |
-| ![Wyvern](assets/wyvern.png) | **Wyvern** — bat wings that beat from the shoulder, harder as it climbs, held out as it dives; it banks into its turns as it circles you. |
+| ![Wyvern](assets/wyvern_fire.png) | **Wyvern** — bat wings that beat from the shoulder, harder as it climbs, held out as it dives; it banks into its turns as it circles you, and breathes fire now and then. |
 | ![Phoenix](assets/phoenix.png) | **Phoenix** — golden wings tipped with flame, a crest, and five long tail plumes that ripple behind it. |
 | ![Cranes](assets/cranes.png) | **Cranes** — seven red-crowned cranes in a V, drawn larger than life, wings beating out of step. |
 | ![Airship](assets/airship.png) | **Airship** — a 120 m silver rigid airship: red fins, a gondola with engine pods, turning propellers and blinking lights. |
 | ![Fireworks](assets/fireworks.png) | **Fireworks** — shells climb on a spark and open into falling chrysanthemums, one after another, ahead of you. |
 | ![Sky castle](assets/sky_castle.png) | **Sky castle** — a floating island of rock with a walled castle and a waterfall off its rim, turning slowly. |
+| ![Kraken](assets/kraken.png) | **Kraken** — a giant squid that swims mantle first, its eight arms and two long tentacles flaring and snapping shut as it jets. |
+| ![Pegasus](assets/pegasus.png) | **Pegasus** — a white winged horse galloping on the air, its lavender mane and tail streaming. |
+| ![Griffin](assets/griffin.png) | **Griffin** — an eagle's white head, beak and wings on a lion's body, with a tufted tail. |
+| ![Manta rays](assets/mantas.png) | **Manta rays** — five, gliding in a loose school, wings rippling slowly. |
+| ![Sky ship](assets/sky_ship.png) | **Sky ship** — a three-masted sailing ship that sails the sky on fanned wings, its sails filling and slackening. |
+| ![Mothership](assets/mothership.png) | **Mothership** — a 220 m saucer with a ring of turning lights and a pulsing beam beneath. |
+| ![Balloons](assets/balloons.png) | **Balloons** — eight hot-air balloons drifting at different heights, burners flaring. |
+| ![Aurora](assets/aurora.png) | **Aurora** — green curtains of light with a pink fringe, folding and rippling high ahead. |
+| ![Meteors](assets/meteors.png) | **Meteors** — shooting stars that streak down the sky ahead and burn out. |
+| ![Tornado](assets/tornado.png) | **Tornado** — a twisting funnel down from a dark cloud to the ground, debris whirling round its foot. |
+| ![Floating torii](assets/torii.png) | **Floating torii** — a great vermilion gate on a slab of stone, swaying gently in the sky. |
+| ![Giant robot](assets/robot.png) | **Giant robot** — 67 m of white armour striding across the land, arms swinging, visor glowing. |
+| ![Great Buddha](assets/buddha.png) | **Great Buddha** — seated on a lotus throne in weathered bronze, with a golden halo. |
 
 ## License
 

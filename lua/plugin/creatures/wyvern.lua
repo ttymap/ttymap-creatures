@@ -1,4 +1,4 @@
--- plugin.creatures.wyvern — a two-legged dragon with bat wings that beat from the shoulder, circling as it hunts.
+-- plugin.creatures.wyvern — a two-legged dragon with bat wings that beat from the shoulder, circling as it hunts and breathing fire now and then.
 local kit = require("plugin.creatures.kit")
 local wire = kit.wire
 
@@ -95,7 +95,24 @@ function M.new(pinned)
       return { s = s, f = f }
     end
 
+    -- A gout of fire from the open jaw, `n` picking the flicker.
+    local function fire(n, hot)
+      local s, f = {}, {}
+      local pts, r = {}, {}
+      for k = 0, 9 do
+        local d = k * 6
+        local j = math.sin(n * 2.1 + k * 1.7) * d * 0.06
+        pts[#pts + 1] = { j, 28 + d, 3.8 - d * 0.08 + math.cos(n + k) * d * 0.04 }
+        r[#r + 1] = (hot and 0.45 or 1) * (0.8 + d * 0.2) * (1 + 0.15 * math.sin(n * 3 + k))
+      end
+      kit.tube(f, pts, r, 7)
+      for k = 2, #pts do wire.seg(s, pts[k - 1], pts[k]) end
+      return { s = s, f = f }
+    end
+
     local SHAPES = { body = body(), bone = bone(), wl = wing(-1), wr = wing(1) }
+    local FIRE = {}
+    for n = 1, 4 do FIRE[n] = { outer = fire(n, false), core = fire(n + 0.5, true) } end
     local COL = { body = "#2f3e46", bone = "#e9d8a6", wing = "#9b2226" }
 
     local O
@@ -111,7 +128,7 @@ function M.new(pinned)
 
     local function clear()
       for k, m in pairs(W.models) do m:remove(); W.models[k] = nil end
-      O, W.p, W.v, W.prev = nil, nil, nil, nil
+      O, W.p, W.v, W.prev, W.fire = nil, nil, nil, nil, nil
     end
 
     W.handles[1] = tps.on_step(function(f)
@@ -155,6 +172,18 @@ function M.new(pinned)
       local pose = { lon = lon, lat = lat, alt = alt, heading = heading, pitch = pitch, roll = W.roll }
       put("body", SHAPES.body, COL.body, { lon = lon, lat = lat, alt = alt, heading = heading, pitch = pitch, roll = W.roll })
       put("bone", SHAPES.bone, COL.bone, pose)
+      -- breathes fire for 2.5 s in every 8
+      local n = (t % 8 < 2.5) and math.floor(t * 12) % #FIRE + 1 or nil
+      if n ~= W.fire then
+        for _, k in ipairs({ "outer", "core" }) do
+          if W.models[k] then W.models[k]:remove(); W.models[k] = nil end
+        end
+        W.fire = n
+      end
+      if n then
+        put("outer", FIRE[n].outer, "#ff5400", { lon = lon, lat = lat, alt = alt, heading = heading, pitch = pitch, roll = W.roll })
+        put("core", FIRE[n].core, "#ffd166", { lon = lon, lat = lat, alt = alt, heading = heading, pitch = pitch, roll = W.roll })
+      end
       -- shoulders: 2.8 m to each side, 3 m ahead, 2.5 m up, in the body's frame
       local hr, pr, rr = math.rad(heading), math.rad(pitch), math.rad(W.roll)
       local fwd = { math.sin(hr) * math.cos(pr), math.cos(hr) * math.cos(pr), math.sin(pr) }

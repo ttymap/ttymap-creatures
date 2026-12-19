@@ -75,4 +75,44 @@ function M.ring(n, y, w, h, z)
     return pts
 end
 
+-- Where a thing that keeps `f` company stands this frame: `right`, `ahead`
+-- and `up` of it, eased there at `rate`; pinned, `f` itself. State in `S`.
+function M.follow(S, f, pinned, right, ahead, up, rate)
+    if pinned then return f.lon, f.lat, f.alt, f.heading end
+    local tl, ta, tz = M.place(f, right, ahead, up)
+    if not S.lon then S.lon, S.lat, S.alt, S.heading = tl, ta, tz, f.heading end
+    local k = math.min(1, (f.dt or 0.04) * (rate or 1))
+    S.lon, S.lat, S.alt = S.lon + (tl - S.lon) * k, S.lat + (ta - S.lat) * k, S.alt + (tz - S.alt) * k
+    S.heading = (S.heading + ((f.heading - S.heading + 540) % 360 - 180) * k) % 360
+    return S.lon, S.lat, S.alt, S.heading
+end
+
+-- A tube along `pts` with `r` the radius at each point, as faces.
+function M.tube(f, pts, r, n)
+    n = n or 6
+    local prev
+    for i, p in ipairs(pts) do
+        local q = pts[math.min(i + 1, #pts)]
+        local o = pts[math.max(i - 1, 1)]
+        local d = { q[1] - o[1], q[2] - o[2], q[3] - o[3] }
+        local len = math.sqrt(d[1] ^ 2 + d[2] ^ 2 + d[3] ^ 2)
+        if len == 0 then d, len = { 0, 1, 0 }, 1 end
+        d = { d[1] / len, d[2] / len, d[3] / len }
+        local a = math.abs(d[3]) < 0.9 and { 0, 0, 1 } or { 1, 0, 0 }
+        local u = { d[2] * a[3] - d[3] * a[2], d[3] * a[1] - d[1] * a[3], d[1] * a[2] - d[2] * a[1] }
+        local ul = math.sqrt(u[1] ^ 2 + u[2] ^ 2 + u[3] ^ 2)
+        u = { u[1] / ul, u[2] / ul, u[3] / ul }
+        local w = { d[2] * u[3] - d[3] * u[2], d[3] * u[1] - d[1] * u[3], d[1] * u[2] - d[2] * u[1] }
+        local ring = {}
+        local rr = type(r) == "table" and r[i] or r
+        for j = 1, n do
+            local t = 2 * math.pi * (j - 1) / n
+            local c, s = math.cos(t) * rr, math.sin(t) * rr
+            ring[j] = { p[1] + u[1] * c + w[1] * s, p[2] + u[2] * c + w[2] * s, p[3] + u[3] * c + w[3] * s }
+        end
+        if prev then M.wire.band(f, prev, ring) end
+        prev = ring
+    end
+end
+
 return M

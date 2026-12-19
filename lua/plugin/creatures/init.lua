@@ -1,11 +1,16 @@
 -- plugin.creatures — creatures for ttymap's 3D view. `:` palette:
 -- "Creature: <name>" flies one beside your aircraft, "Creatures: show all
 -- ahead" holds them all in a row in front of the camera, "Creatures: tour"
--- sets them all out ahead and flies the camera round each in turn.
+-- sets them out in a row ahead and flies the camera round each in turn.
 
 local M = {}
 
-local KINDS = { "dragon", "blue_whale", "whale", "wyvern", "phoenix", "cranes", "airship", "fireworks", "sky_castle" }
+local KINDS = {
+    "dragon", "blue_whale", "whale", "wyvern", "phoenix", "cranes", "kraken", "pegasus", "griffin", "mantas",
+    "airship", "sky_ship", "mothership", "balloons",
+    "fireworks", "aurora", "meteors", "tornado",
+    "sky_castle", "torii", "robot", "buddha",
+}
 -- The ones the row holds: the rest are too big for it, or not a thing to line up.
 local LINED = { "dragon", "blue_whale", "whale", "wyvern", "phoenix", "cranes" }
 -- Metres right of the row's centre; each faces right, along the row.
@@ -73,19 +78,32 @@ local function gallery()
     end)
 end
 
--- The tour's stops, from the camera: metres right, ahead and above the
--- ground; how far round it the camera flies; and a line about each.
+-- The tour's stops, in a row across the camera's view: how far round each
+-- the camera flies, metres above the row's height (or `ground` to stand on
+-- the land, the camera then `look` metres up), and a line about each.
 local STOPS = {
-    { "dragon", -300, 500, 60, 230, "Dragon: a jade dragon, claws held forward around its pearl" },
-    { "blue_whale", -170, 470, 10, 80, "Blue whale: 30 m, throat pleats, and a tall blow every 15 s" },
-    { "whale", -60, 500, 10, 110, "Whale: long flippers, beating its flukes" },
-    { "wyvern", 60, 470, 20, 70, "Wyvern: bat wings beating from the shoulder" },
-    { "phoenix", 170, 490, 20, 70, "Phoenix: wings tipped with flame, five long plumes" },
-    { "cranes", 280, 470, 10, 80, "Cranes: seven red-crowned cranes in a V" },
-    { "airship", 0, 900, 130, 240, "Airship: 120 m, turning propellers and blinking lights" },
-    { "sky_castle", 450, 1100, 90, 340, "Sky castle: an island of rock with a waterfall off its rim" },
-    { "fireworks", -450, 1100, 120, 450, "Fireworks: shells that burst into chrysanthemums" },
+    { "dragon", 230, 60, nil, "Dragon: a jade dragon, claws held forward around its pearl" },
+    { "blue_whale", 80, 10, nil, "Blue whale: 30 m, throat pleats, and a tall blow every 15 s" },
+    { "whale", 110, 10, nil, "Whale: long flippers, beating its flukes" },
+    { "kraken", 160, 10, nil, "Kraken: a giant squid, arms flaring and closing as it jets" },
+    { "mantas", 80, 0, nil, "Manta rays: five, gliding in a loose school" },
+    { "wyvern", 80, 20, nil, "Wyvern: bat wings, and fire now and then" },
+    { "phoenix", 70, 20, nil, "Phoenix: wings tipped with flame, five long plumes" },
+    { "pegasus", 45, 10, nil, "Pegasus: a winged horse galloping on the air" },
+    { "griffin", 45, 10, nil, "Griffin: an eagle's head and wings on a lion's body" },
+    { "cranes", 80, 10, nil, "Cranes: seven red-crowned cranes in a V" },
+    { "balloons", 330, 0, nil, "Balloons: a festival drifting at different heights" },
+    { "sky_ship", 130, 30, nil, "Sky ship: three masts, and wings to sail the sky" },
+    { "airship", 240, 130, nil, "Airship: 120 m, turning propellers and blinking lights" },
+    { "torii", 130, 40, nil, "Floating torii: a vermilion gate on a slab of stone" },
+    { "sky_castle", 340, 90, nil, "Sky castle: an island of rock with a waterfall off its rim" },
+    { "mothership", 520, 300, nil, "Mothership: a vast saucer and its beam" },
+    { "robot", 200, 0, 35, "Giant robot: striding, arms swinging" },
+    { "buddha", 170, 0, 25, "Great Buddha: seated on a lotus throne" },
+    { "tornado", 1000, 0, 320, "Tornado: a twisting funnel from a dark cloud" },
+    { "fireworks", 450, 120, nil, "Fireworks: shells that burst into chrysanthemums" },
 }
+local ROW_AHEAD = 700
 local ORBIT, MOVE, SWEEP = 10, 3, 120 -- seconds round each, seconds between, degrees round
 
 local tour
@@ -102,7 +120,7 @@ local function eye(e, b)
     return {
         lon = e.lon + e.radius * math.sin(d) / (111320 * math.cos(math.rad(e.lat))),
         lat = e.lat + e.radius * math.cos(d) / 111320,
-        alt = e.alt, heading = (b + 180) % 360,
+        alt = e.eye, heading = (b + 180) % 360,
     }
 end
 
@@ -110,33 +128,51 @@ local function start_tour()
     if tour then return stop_tour() end
     if show then gallery() end
     local cam = ttymap.map.camera()
-    local clon, clat = offset(cam.lon, cam.lat, cam.heading, 0, AHEAD)
+    local clon, clat = offset(cam.lon, cam.lat, cam.heading, 0, ROW_AHEAD)
     tour = { stops = {}, t = 0, heading = cam.heading, at = 0 }
+    -- side by side, each as far from the last as both their sizes
+    local x, prev = 0, nil
     for _, s in ipairs(STOPS) do
-        local lon, lat = offset(cam.lon, cam.lat, cam.heading, s[2], s[3])
-        tour.stops[#tour.stops + 1] = {
-            creature = require("plugin.creatures." .. s[1]).new(true),
-            lon = lon, lat = lat, up = s[4], radius = s[5], line = s[6],
-        }
+        if prev then x = x + (prev + s[2]) * 0.75 end
+        prev = s[2]
+        tour.stops[#tour.stops + 1] = { kind = s[1], x = x, radius = s[2], up = s[3], look = s[4], line = s[5] }
+    end
+    for _, e in ipairs(tour.stops) do
+        e.lon, e.lat = offset(cam.lon, cam.lat, cam.heading, e.x - x / 2, ROW_AHEAD)
+        e.creature = require("plugin.creatures." .. e.kind).new(true)
     end
     tour.tick = ttymap.on_tick(function(frame, dt)
         if not tour.ground then
             tour.ground = frame:elevation(clon, clat)
             if not tour.ground then return end
-            for _, e in ipairs(tour.stops) do e.alt = tour.ground + ABOVE + e.up end
+        end
+        for _, e in ipairs(tour.stops) do
+            if not e.alt then
+                if e.look then
+                    local g = frame:elevation(e.lon, e.lat)
+                    if g then e.alt, e.eye = g, g + e.look end
+                else
+                    e.alt = tour.ground + ABOVE + e.up
+                    e.eye = e.alt
+                end
+            end
         end
         dt = math.min(dt or 0.04, 0.1)
         for _, e in ipairs(tour.stops) do
-            e.creature.step({
-                id = "creatures", lon = e.lon, lat = e.lat, alt = e.alt, heading = (tour.heading + 90) % 360,
-                pitch = 0, roll = 0, speed = 0, span = 10, dt = dt,
-            }, frame)
+            if e.alt then
+                e.creature.step({
+                    id = "creatures", lon = e.lon, lat = e.lat, alt = e.alt, heading = (tour.heading + 90) % 360,
+                    pitch = 0, roll = 0, speed = 0, span = 10, dt = dt,
+                }, frame)
+            end
         end
+        local i = math.floor(tour.t / (ORBIT + MOVE)) + 1
+        if i > #tour.stops then return stop_tour() end
+        local e = tour.stops[i]
+        if not e.eye or (i > 1 and not tour.stops[i - 1].eye) then return end
         tour.t = tour.t + dt
         local leg = ORBIT + MOVE
-        local i = math.floor(tour.t / leg) + 1
-        if i > #tour.stops then return stop_tour() end
-        local e, u = tour.stops[i], tour.t - (i - 1) * leg
+        local u = tour.t - (i - 1) * leg
         if tour.at ~= i then tour.at = i; ttymap.notify(e.line) end
         local from = tour.heading + 150
         local p
