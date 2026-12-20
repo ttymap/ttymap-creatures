@@ -95,8 +95,9 @@ function M.new(pinned)
       return { s = s, f = f }
     end
 
+    local CREST = "#ff006e"
     local SH = {
-      body = body(), crest = crest(),
+      body = kit.join({ { body(), "#ffd166", false }, { crest(), CREST } }),
       wl = wing(-1, false), wr = wing(1, false), pl = wing(-1, true), pr = wing(1, true),
       plumes = { plume(26), plume(32), plume(38), plume(32), plume(26) },
     }
@@ -109,7 +110,7 @@ function M.new(pinned)
     local function put(key, shape, color, pose)
       local m = Ph.models[key]
       if m then m:set(pose); return end
-      pose.segments, pose.faces, pose.color, pose.sea = shape.s, shape.f, color, true
+      pose.segments, pose.faces, pose.face_colors, pose.color, pose.sea = shape.s, shape.f, shape.c, color, true
       Ph.models[key] = ttymap.map.add_model(pose)
     end
 
@@ -164,8 +165,7 @@ function M.new(pinned)
       local fold = 12 * math.sin(Ph.flap - 0.7) -- primaries lag the arm
       local lon, lat, alt = tolla(Ph.p)
       local function pose(extra_roll, h, p) return { lon = lon, lat = lat, alt = alt, heading = h or heading, pitch = p or pitch, roll = Ph.roll + (extra_roll or 0) } end
-      put("body", SH.body, "#ffd166", pose())
-      put("crest", SH.crest, "#ff006e", pose())
+      put("body", SH.body, CREST, pose())
       local fwd, right, up = basis(heading, pitch, Ph.roll)
       local function at(v)
         local p = { Ph.p[1] + v[1], Ph.p[2] + v[2], Ph.p[3] + v[3] }

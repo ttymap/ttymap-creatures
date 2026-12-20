@@ -60,7 +60,11 @@ local function arm()
     return { s = s, f = f }
 end
 
-local SH = { torso = torso(), trim = trim(), visor = visor(), leg = leg(), arm = arm() }
+local WHITE = "#e8e8ec"
+local SH = {
+    body = kit.join({ { torso(), WHITE }, { trim(), "#1d3557", false }, { visor(), "#4cc9f0", false } }),
+    leg = leg(), arm = arm(),
+}
 
 function M.new(pinned)
     local tps = kit.hooks()
@@ -80,14 +84,12 @@ function M.new(pinned)
         local bob = 1.2 * math.abs(math.cos(ph))
         local origin = { lon = lon, lat = lat, alt = alt + 31 + bob, heading = heading }
         local pose = { lon = lon, lat = lat, alt = alt + 31 + bob, heading = heading, pitch = 0, roll = 2 * math.sin(ph) }
-        sp.put("torso", SH.torso, "#e8e8ec", pose)
-        sp.put("trim", SH.trim, "#1d3557", pose)
-        sp.put("visor", SH.visor, (t % 3 < 2.7) and "#4cc9f0" or "#e8e8ec", pose)
+        sp.put("body", SH.body, WHITE, pose)
         for _, side in ipairs({ -1, 1 }) do
             local hl, ha, hz = kit.place(origin, side * 5, 0, 0)
             sp.put("leg" .. side, SH.leg, "#c9ccd4", { lon = hl, lat = ha, alt = hz, heading = heading, pitch = side * swing, roll = 0 })
             local al, aa, az = kit.place(origin, side * 13, 0, 18)
-            sp.put("arm" .. side, SH.arm, "#e8e8ec", { lon = al, lat = aa, alt = az, heading = heading, pitch = -side * swing * 0.8, roll = side * -6 })
+            sp.put("arm" .. side, SH.arm, WHITE, { lon = al, lat = aa, alt = az, heading = heading, pitch = -side * swing * 0.8, roll = side * -6 })
         end
     end)
     tps.on_change(function(f) if not f then sp.clear() end end)

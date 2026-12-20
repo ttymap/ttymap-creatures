@@ -110,10 +110,10 @@ function M.new(pinned)
       return { s = s, f = f }
     end
 
-    local SHAPES = { body = body(), bone = bone(), wl = wing(-1), wr = wing(1) }
+    local COL = { body = "#2f3e46", bone = "#e9d8a6", wing = "#9b2226", fire = "#ff5400" }
+    local SHAPES = { body = kit.join({ { body(), COL.body, false }, { bone(), COL.bone } }), wl = wing(-1), wr = wing(1) }
     local FIRE = {}
-    for n = 1, 4 do FIRE[n] = { outer = fire(n, false), core = fire(n + 0.5, true) } end
-    local COL = { body = "#2f3e46", bone = "#e9d8a6", wing = "#9b2226" }
+    for n = 1, 4 do FIRE[n] = kit.join({ { fire(n, false), COL.fire }, { fire(n + 0.5, true), "#ffd166" } }) end
 
     local O
     local function toxyz(lon, lat, alt) return { (lon - O.lon) * 111320 * O.c, (lat - O.lat) * 111320, alt } end
@@ -122,7 +122,7 @@ function M.new(pinned)
     local function put(key, shape, color, pose)
       local m = W.models[key]
       if m then m:set(pose); return end
-      pose.segments, pose.faces, pose.color, pose.sea = shape.s, shape.f, color, true
+      pose.segments, pose.faces, pose.face_colors, pose.color, pose.sea = shape.s, shape.f, shape.c, color, true
       W.models[key] = ttymap.map.add_model(pose)
     end
 
@@ -170,19 +170,15 @@ function M.new(pinned)
       local flap = amp * math.sin(W.flap) + (climb < -12 and -8 or 5)
       local lon, lat, alt = tolla(W.p)
       local pose = { lon = lon, lat = lat, alt = alt, heading = heading, pitch = pitch, roll = W.roll }
-      put("body", SHAPES.body, COL.body, { lon = lon, lat = lat, alt = alt, heading = heading, pitch = pitch, roll = W.roll })
-      put("bone", SHAPES.bone, COL.bone, pose)
+      put("body", SHAPES.body, COL.bone, pose)
       -- breathes fire for 2.5 s in every 8
       local n = (t % 8 < 2.5) and math.floor(t * 12) % #FIRE + 1 or nil
       if n ~= W.fire then
-        for _, k in ipairs({ "outer", "core" }) do
-          if W.models[k] then W.models[k]:remove(); W.models[k] = nil end
-        end
+        if W.models.fire then W.models.fire:remove(); W.models.fire = nil end
         W.fire = n
       end
       if n then
-        put("outer", FIRE[n].outer, "#ff5400", { lon = lon, lat = lat, alt = alt, heading = heading, pitch = pitch, roll = W.roll })
-        put("core", FIRE[n].core, "#ffd166", { lon = lon, lat = lat, alt = alt, heading = heading, pitch = pitch, roll = W.roll })
+        put("fire", FIRE[n], COL.fire, { lon = lon, lat = lat, alt = alt, heading = heading, pitch = pitch, roll = W.roll })
       end
       -- shoulders: 2.8 m to each side, 3 m ahead, 2.5 m up, in the body's frame
       local hr, pr, rr = math.rad(heading), math.rad(pitch), math.rad(W.roll)

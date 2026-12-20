@@ -78,7 +78,8 @@ function M.new(pinned)
       return { s = s, f = f }
     end
 
-    local SH = { body = body(), belly = belly(), fluke = fluke(), spout = spout() }
+    local BLUE = "#3d5a80"
+    local SH = { body = kit.join({ { body(), BLUE }, { belly(), "#dbe7f0" } }), fluke = fluke(), spout = spout() }
 
     local function frame(h, p)
       h, p = math.rad(h), math.rad(p)
@@ -95,7 +96,7 @@ function M.new(pinned)
     local function put(key, shape, color, pose)
       local m = Wh.models[key]
       if m then m:set(pose); return end
-      pose.segments, pose.faces, pose.color, pose.sea = shape.s, shape.f, color, true
+      pose.segments, pose.faces, pose.face_colors, pose.color, pose.sea = shape.s, shape.f, shape.c, color, true
       Wh.models[key] = ttymap.map.add_model(pose)
     end
     local function drop(key) if Wh.models[key] then Wh.models[key]:remove(); Wh.models[key] = nil end end
@@ -116,8 +117,7 @@ function M.new(pinned)
       local pitch = 4 * math.cos(beat)
       local roll = 4 * math.sin(t * 0.3)
       local pose = { lon = lon, lat = lat, alt = alt, heading = heading, pitch = pitch, roll = roll }
-      put("body", SH.body, "#3d5a80", pose)
-      put("belly", SH.belly, "#dbe7f0", { lon = lon, lat = lat, alt = alt, heading = heading, pitch = pitch, roll = roll })
+      put("body", SH.body, BLUE, pose)
       -- flukes beat up and down from the tail stock
       local fwd, _, up = frame(heading, pitch)
       local flon, flat, falt = offset(lon, lat, alt, { -fwd[1] * 22, -fwd[2] * 22, -fwd[3] * 22 })

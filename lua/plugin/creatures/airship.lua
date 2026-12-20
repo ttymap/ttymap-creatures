@@ -70,7 +70,11 @@ local function prop(r)
     return { s = s, f = f }
 end
 
-local SHAPES = { envelope = envelope(), fins = fins(), gondola = gondola(), lights = lights(), tail = prop(5), engine = prop(3) }
+local SILVER = "#c9ced6"
+local SHAPES = {
+    hull = kit.join({ { envelope(), SILVER }, { fins(), "#9e2a2b", false }, { gondola(), "#3a3f47", false } }),
+    lights = lights(), tail = prop(5), engine = prop(3),
+}
 
 function M.new(pinned)
     local tps = kit.hooks()
@@ -95,9 +99,7 @@ function M.new(pinned)
         alt = alt + 1.5 * math.sin(t * 0.4)
         local pitch = 1.5 * math.sin(t * 0.3)
         local hull = { lon = lon, lat = lat, alt = alt, heading = heading, pitch = pitch, roll = 0 }
-        sp.put("envelope", SHAPES.envelope, "#c9ced6", hull)
-        sp.put("fins", SHAPES.fins, "#9e2a2b", hull)
-        sp.put("gondola", SHAPES.gondola, "#3a3f47", hull)
+        sp.put("hull", SHAPES.hull, SILVER, hull)
         sp.put("lights", SHAPES.lights, (t % 1.2 < 0.6) and "#ffd166" or "#5a4a20", hull)
         local ahead = kit.basis(heading, pitch)
         sp.put("tail", SHAPES.tail, "#2b2d31", kit.shift({ lon = lon, lat = lat, alt = alt, heading = heading, pitch = pitch, roll = t * 400 }, { ahead[1] * -61, ahead[2] * -61, ahead[3] * -61 }))

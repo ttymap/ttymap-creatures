@@ -58,11 +58,11 @@ local function wing(side, part)
     return { s = s, f = f }
 end
 
-local SHAPES = {
-    body = body(), black = black(), crown = crown(),
-    lw = wing(-1, "white"), rw = wing(1, "white"), lb = wing(-1, "black"), rb = wing(1, "black"),
-}
-local COLOR = { body = "#f4f4f0", black = "#1b1b1b", crown = "#e0202a", lw = "#f4f4f0", rw = "#f4f4f0", lb = "#1b1b1b", rb = "#1b1b1b" }
+local COLOR = { body = "#f4f4f0", black = "#1b1b1b", crown = "#e0202a" }
+local function wings(side)
+    return kit.join({ { wing(side, "white"), COLOR.body }, { wing(side, "black"), COLOR.black, false } })
+end
+local SHAPES = { body = body(), black = black(), crown = crown(), lw = wings(-1), rw = wings(1) }
 
 -- Places in the V, right and back of the leader, in metres.
 local V = { { 0, 0 }, { -9, -7 }, { 9, -7 }, { -18, -14 }, { 18, -14 }, { -27, -21 }, { 27, -21 } }
@@ -94,8 +94,8 @@ function M.new(pinned)
             local pose = function(roll) return { lon = cl, lat = ca, alt = cz, heading = f.heading, pitch = 0, roll = roll } end
             local flap = 30 * math.sin(ph)
             for _, key in ipairs({ "body", "black", "crown" }) do sp.put(i .. key, SHAPES[key], COLOR[key], pose(0)) end
-            sp.put(i .. "lw", SHAPES.lw, COLOR.lw, pose(flap)); sp.put(i .. "lb", SHAPES.lb, COLOR.lb, pose(flap))
-            sp.put(i .. "rw", SHAPES.rw, COLOR.rw, pose(-flap)); sp.put(i .. "rb", SHAPES.rb, COLOR.rb, pose(-flap))
+            sp.put(i .. "lw", SHAPES.lw, COLOR.body, pose(flap))
+            sp.put(i .. "rw", SHAPES.rw, COLOR.body, pose(-flap))
         end
     end)
     tps.on_change(function(f) if not f then sp.clear() end end)

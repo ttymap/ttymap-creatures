@@ -28,7 +28,7 @@ function M.space()
     function S.put(key, shape, color, pose)
         local m = S.models[key]
         if m then m:set(pose); return end
-        pose.segments, pose.faces, pose.color, pose.sea = shape.s, shape.f, color, true
+        pose.segments, pose.faces, pose.face_colors, pose.color, pose.sea = shape.s, shape.f, shape.c, color, true
         S.models[key] = ttymap.map.add_model(pose)
     end
     function S.drop(key)
@@ -38,6 +38,21 @@ function M.space()
         for key in pairs(S.models) do S.drop(key) end
     end
     return S
+end
+
+-- Shapes that share a pose as one, for one model: each of `parts` is
+-- `{ shape, color }`, its faces painted that color. A model's lines all
+-- take the one color `put` is given, so `{ shape, color, false }` leaves
+-- that part's lines out.
+function M.join(parts)
+    local s, f, c = {}, {}, {}
+    for _, p in ipairs(parts) do
+        if p[3] ~= false then
+            for _, seg in ipairs(p[1].s) do s[#s + 1] = seg end
+        end
+        for _, face in ipairs(p[1].f) do f[#f + 1] = face; c[#c + 1] = p[2] end
+    end
+    return { s = s, f = f, c = c }
 end
 
 -- `right`, `ahead` and `up` metres from `f`, in its heading.

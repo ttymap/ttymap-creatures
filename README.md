@@ -16,7 +16,8 @@ require("ttymap.pack").setup({
 })
 ```
 
-The creatures are drawn with `ttymap.map.add_model` and follow the
+It needs ttymap 0.13.0 or later: the creatures are drawn with
+`ttymap.map.add_model` and painted with its `face_colors`. They follow the
 aircraft of ttymap's flight plugin, `tps`, which ttymap fetches by default.
 
 ## Use

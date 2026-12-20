@@ -205,15 +205,19 @@ for i in pairs(LEGS_AT) do SHAPES.legs[i] = legs(radius(i)) end
 
 local BODY = {}
 for i = 1, N do BODY[i] = (i % 2 == 0) and "#1f7a4d" or "#2d9a62" end
-local GOLD = "#f4b400"
+local GOLD, HEAD, EYES = "#f4b400", "#38b277", "#ff3030"
+-- what moves as one: the head whole, its gold and eyes for the head you ride, a segment with its legs
+SHAPES.whole = kit.join({ { SHAPES.head, HEAD, false }, { SHAPES.gold, GOLD }, { SHAPES.eyes, EYES } })
+SHAPES.crown = kit.join({ { SHAPES.gold, GOLD }, { SHAPES.eyes, EYES } })
+for i, shape in pairs(SHAPES.legs) do SHAPES.body[i] = kit.join({ { SHAPES.body[i], BODY[i] }, { shape, GOLD, false } }) end
 
 
 local M = { name = "Dragon" }
 
 -- Its drawings, for the dragon you ride (`plugin.creatures.aircraft.dragon`).
 M.parts = {
-  SHAPES = SHAPES, BODY = BODY, GOLD = GOLD, N = N, STEP = STEP, LEGS_AT = LEGS_AT, radius = radius,
-  HEAD = "#38b277", EYES = "#ff3030", PEARL = "#e8fbff",
+  SHAPES = SHAPES, BODY = BODY, GOLD = GOLD, N = N, STEP = STEP, radius = radius,
+  HEAD = HEAD, PEARL = "#e8fbff",
 }
 
 -- A new dragon: `step(f)` each frame with `f` as `plugin.tps`'s `on_step`
@@ -240,7 +244,7 @@ function M.new(pinned)
     local function put(key, shape, color, pose)
       local m = D.models[key]
       if m then m:set(pose); return end
-      pose.segments, pose.faces, pose.color, pose.sea = shape.s, shape.f, color, true
+      pose.segments, pose.faces, pose.face_colors, pose.color, pose.sea = shape.s, shape.f, shape.c, color, true
       D.models[key] = ttymap.map.add_model(pose)
     end
 
@@ -328,13 +332,10 @@ function M.new(pinned)
       end
       local hp = pose_of(0)
       local function cp(p) return { lon = p.lon, lat = p.lat, alt = p.alt, heading = p.heading, pitch = p.pitch, roll = p.roll } end
-      put("head", SHAPES.head, "#38b277", cp(hp))
-      put("gold", SHAPES.gold, GOLD, cp(hp))
-      put("eyes", SHAPES.eyes, "#ff3030", cp(hp))
+      put("head", SHAPES.whole, GOLD, cp(hp))
       for i = 1, N do
         local p = pose_of(i)
         put("b" .. i, SHAPES.body[i], BODY[i], cp(p))
-        if LEGS_AT[i] then put("l" .. i, SHAPES.legs[i], GOLD, cp(p)) end
         if i == 4 then
           local r = radius(4)
           local hh, pp = math.rad(p.heading), math.rad(p.pitch)
