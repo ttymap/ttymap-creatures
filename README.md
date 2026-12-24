@@ -12,7 +12,7 @@ Declare this repository in your `init.lua`:
 
 ```lua
 require("ttymap.pack").setup({
-    { "ttymap/ttymap-creatures", plugins = { "creatures" } },
+    "ttymap/ttymap-creatures",
 })
 ```
 
@@ -36,7 +36,7 @@ Add the dragon to the aircraft of the flight, then pick **Dragon** in *Fly*:
 
 ```lua
 require("ttymap.pack").setup({
-    { "ttymap/ttymap-creatures", plugins = { "creatures" } },
+    "ttymap/ttymap-creatures",
     {
         "Kohei-Wada/ttymap",
         opts = {
