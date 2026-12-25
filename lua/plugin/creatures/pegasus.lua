@@ -28,7 +28,7 @@ local B = require("plugin.creatures.beast").make({
             5
         )
     end,
-    feet = function(s, f, tips)
+    feet = function(s, _, tips)
         for _, p in ipairs(tips) do
             wire.seg(s, p, { p[1], p[2] + 0.06, p[3] - 0.06 })
         end

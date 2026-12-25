@@ -87,14 +87,12 @@ function M.new(pinned)
     local function pleats()
         local s, f = {}, {}
         -- ventral grooves from the chin to the navel
-        local strip = {}
         for x = -1.9, 1.9, 0.38 do
             local a = { x * 0.55, 14.6, -0.7 }
             local m = { x, 9, -1.85 + math.abs(x) * 0.12 }
             local b = { x * 0.8, 0.5, -2.05 + math.abs(x) * 0.1 }
             wire.seg(s, a, m)
             wire.seg(s, m, b)
-            strip[#strip + 1] = m
         end
         wire.face(f, {
             { -1.0, 14.6, -0.68 },

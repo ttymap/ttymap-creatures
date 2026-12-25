@@ -27,7 +27,7 @@ local B = require("plugin.creatures.beast").make({
             wire.seg(s, { 0, -1.9, 0.15 }, { k * 0.06, -2.1, 0.1 + k * 0.05 })
         end
     end,
-    feet = function(s, f, tips)
+    feet = function(s, _, tips)
         for i = 1, 2 do
             local p = tips[i]
             for k = -1, 1 do

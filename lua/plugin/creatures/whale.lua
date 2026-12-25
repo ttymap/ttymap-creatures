@@ -10,7 +10,7 @@ local M = { name = "Whale" }
 function M.new(pinned)
     local tps = kit.hooks()
     local Wh = { t = 0, models = {}, handles = {} }
-    local L = 46 -- metres nose to fluke notch
+    -- 46 m nose to fluke notch.
 
     local function ring(rx, rz, y, z0, n)
         local pts = {}

@@ -4,7 +4,7 @@ local wire = kit.wire
 
 local M = { name = "Airship" }
 
-local L = 120 -- metres nose to tail
+-- 120 m nose to tail.
 
 local function envelope()
     local s, f = {}, {}

@@ -106,7 +106,6 @@ function M.new(pinned)
             wire.seg(s, wr, tip)
         end
         wire.seg(s, wr, P(17, 3, 2.5)) -- thumb claw
-        local edge = { el, fingers[1], fingers[2], fingers[3], fingers[4], root }
         -- membrane between the bones, scalloped at the trailing edge
         wire.face(f, { sh, el, wr, root })
         wire.face(f, { wr, el, fingers[1] })

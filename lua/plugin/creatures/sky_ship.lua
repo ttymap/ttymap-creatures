@@ -55,7 +55,7 @@ end
 local function sails(gust)
     local s, f = {}, {}
     for _, m in ipairs({ { 14, 26 }, { 0, 32 }, { -12, 24 } }) do
-        for i, band in ipairs({ { 0.45, 0.75 }, { 0.75, 0.97 } }) do
+        for _, band in ipairs({ { 0.45, 0.75 }, { 0.75, 0.97 } }) do
             local lo, hi = m[2] * band[1], m[2] * band[2]
             local wl, wh = 9 * (1.2 - band[1]), 9 * (1.2 - band[2])
             local b = 1.5 + 1.5 * gust
