@@ -1,7 +1,7 @@
--- plugin.creatures — creatures for ttymap's 3D view. `:` palette:
--- "Creature: <name>" flies one beside your aircraft, "Creatures: show all
--- ahead" holds them all in a row in front of the camera, "Creatures: tour"
--- sets them out in a row ahead and flies the camera round each in turn.
+-- plugin.creatures — creatures for ttymap's 3D view. "Creatures" in the `:`
+-- palette lists them: a creature flies beside your aircraft, "Show all
+-- ahead" holds them in a row in front of the camera, "Tour" sets them out
+-- in a row ahead and flies the camera round each in turn.
 
 local M = {}
 
@@ -11,8 +11,7 @@ local KINDS = {
     "fireworks", "aurora", "meteors", "tornado", "thundercloud", "rainbow", "sakura",
     "sky_castle", "torii", "robot", "buddha",
 }
--- Palette names, so setup loads no model: they draw with the flight plugin,
--- which may not be on the path yet when this one is set up.
+-- Here, so that the list loads no model: they draw with the flight plugin.
 local NAMES = {
     dragon = "Dragon",
     blue_whale = "Blue whale",
@@ -46,22 +45,26 @@ local LINED = { "dragon", "blue_whale", "whale", "wyvern", "phoenix", "cranes" }
 local ROW = { dragon = -220, blue_whale = -140, whale = -50, wyvern = 40, phoenix = 130, cranes = 200 }
 local AHEAD, ABOVE = 250, 120
 
+-- The creatures beside the aircraft, by kind.
+local company = {}
+
 local function companion(kind)
-    local creature, hooks
-    return function()
-        if hooks then
-            for _, h in ipairs(hooks) do h:remove() end
-            hooks = nil
-            creature.clear()
-            return
-        end
-        local tps = require("plugin.tps")
-        creature = require("plugin.creatures." .. kind).new(false)
+    local with = company[kind]
+    if with then
+        for _, h in ipairs(with.hooks) do h:remove() end
+        with.creature.clear()
+        company[kind] = nil
+        return
+    end
+    local tps = require("plugin.tps")
+    local creature = require("plugin.creatures." .. kind).new(false)
+    company[kind] = {
+        creature = creature,
         hooks = {
             tps.on_step(function(f, frame) creature.step(f, frame) end),
             tps.on_change(function(f) if not f then creature.clear() end end),
-        }
-    end
+        },
+    }
 end
 
 local function offset(lon, lat, heading, right, ahead)
@@ -224,15 +227,46 @@ local function start_tour()
     end)
 end
 
-function M.setup()
+-- The list's rows for `query`, those that begin with it first.
+local function rows(query)
+    query = query:lower()
+    local all = {
+        { label = "Tour", hint = tour and "on", run = start_tour },
+        { label = "Show all ahead", hint = show and "on", run = gallery },
+    }
     for _, kind in ipairs(KINDS) do
-        ttymap.register_palette_command({
-            label = "Creature: " .. NAMES[kind],
-            invoke = companion(kind),
-        })
+        all[#all + 1] = {
+            label = NAMES[kind],
+            hint = company[kind] and "with you",
+            run = function() companion(kind) end,
+        }
     end
-    ttymap.register_palette_command({ label = "Creatures: show all ahead", invoke = gallery })
-    ttymap.register_palette_command({ label = "Creatures: tour", invoke = start_tour })
+    local first, rest = {}, {}
+    for _, row in ipairs(all) do
+        local at = row.label:lower():find(query, 1, true)
+        if at then table.insert(at == 1 and first or rest, row) end
+    end
+    return table.move(rest, 1, #rest, #first + 1, first)
+end
+
+local function open()
+    local found = rows("")
+    ttymap.palette.open({
+        prompt = "creatures> ",
+        filter = function(query) found = rows(query) end,
+        items = function()
+            local out = {}
+            for i, row in ipairs(found) do out[i] = { label = row.label, hint = row.hint or "" } end
+            return out
+        end,
+        execute = function(idx)
+            if found[idx] then found[idx].run() end
+        end,
+    })
+end
+
+function M.setup()
+    ttymap.register_palette_command({ label = "Creatures", invoke = open })
 end
 
 return M
