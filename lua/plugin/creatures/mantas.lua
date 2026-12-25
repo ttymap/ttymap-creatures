@@ -7,9 +7,12 @@ local M = { name = "Manta rays" }
 local function plate()
     local s, f = {}, {}
     local p = { { -2.2, 2.5, 0 }, { 2.2, 2.5, 0 }, { 2.6, -2.5, 0 }, { -2.6, -2.5, 0 } }
-    wire.face(f, p); wire.ring(s, p)
+    wire.face(f, p)
+    wire.ring(s, p)
     -- the cephalic fins curled ahead of the mouth, and the tail
-    for _, x in ipairs({ -1.8, 1.8 }) do wire.seg(s, { x, 2.5, 0 }, { x * 0.9, 4.2, -0.4 }) end
+    for _, x in ipairs({ -1.8, 1.8 }) do
+        wire.seg(s, { x, 2.5, 0 }, { x * 0.9, 4.2, -0.4 })
+    end
     wire.seg(s, { 0, -2.5, 0 }, { 0, -9, 0.4 })
     return { s = s, f = f }
 end
@@ -17,7 +20,8 @@ end
 local function belly()
     local s, f = {}, {}
     local p = { { -2, 2.3, -0.3 }, { 2, 2.3, -0.3 }, { 2.3, -2.3, -0.3 }, { -2.3, -2.3, -0.3 } }
-    wire.face(f, p); wire.ring(s, p)
+    wire.face(f, p)
+    wire.ring(s, p)
     return { s = s, f = f }
 end
 
@@ -25,7 +29,8 @@ end
 local function wing(side)
     local s, f = {}, {}
     local p = { { 0, 2.5, 0 }, { side * 5, -0.2, 0 }, { side * 9, -2.5, 0 }, { side * 4, -2.8, 0 }, { 0, -2.5, 0 } }
-    wire.face(f, p); wire.ring(s, p)
+    wire.face(f, p)
+    wire.ring(s, p)
     return { s = s, f = f }
 end
 
@@ -58,7 +63,9 @@ function M.new(pinned)
             sp.put(i .. "rw", SHAPES.rw, DARK, base(-flap, 2.4))
         end
     end)
-    tps.on_change(function(f) if not f then sp.clear() end end)
+    tps.on_change(function(f)
+        if not f then sp.clear() end
+    end)
     return tps.creature()
 end
 

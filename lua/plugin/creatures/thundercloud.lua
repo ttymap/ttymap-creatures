@@ -8,8 +8,16 @@ local BASE = 450 -- metres, ground to the cloud's base
 
 -- The cloud's outline at height z, a lumpy radius and the anvil's lean downwind.
 local LEVELS = {
-    { 0, 200, 0 }, { 40, 240, 0 }, { 110, 260, 6 }, { 190, 235, 12 }, { 270, 190, 24 },
-    { 340, 180, 42 }, { 385, 250, 84 }, { 420, 410, 156 }, { 455, 455, 192 }, { 480, 360, 180 },
+    { 0, 200, 0 },
+    { 40, 240, 0 },
+    { 110, 260, 6 },
+    { 190, 235, 12 },
+    { 270, 190, 24 },
+    { 340, 180, 42 },
+    { 385, 250, 84 },
+    { 420, 410, 156 },
+    { 455, 455, 192 },
+    { 480, 360, 180 },
 }
 
 local function cloud()
@@ -24,13 +32,19 @@ local function cloud()
         end
         rings[k] = ring
     end
-    for k = 2, #rings do wire.band(f, rings[k - 1], rings[k]) end
+    for k = 2, #rings do
+        wire.band(f, rings[k - 1], rings[k])
+    end
     wire.cone(f, rings[#rings], { LEVELS[#LEVELS][3], 0, BASE + LEVELS[#LEVELS][1] + 15 })
     local under = {}
-    for i = #rings[1], 1, -1 do under[#under + 1] = rings[1][i] end
+    for i = #rings[1], 1, -1 do
+        under[#under + 1] = rings[1][i]
+    end
     wire.cone(f, under, { 0, 0, BASE - 20 })
     -- an outline too: a model with no lines draws as a dot
-    for _, k in ipairs({ 1, 3, 6, 9 }) do wire.ring(s, rings[k]) end
+    for _, k in ipairs({ 1, 3, 6, 9 }) do
+        wire.ring(s, rings[k])
+    end
     return { s = s, f = f }
 end
 
@@ -68,7 +82,11 @@ local function bolt()
         local dx, dy = (math.random() * 2 - 1) * 35, (math.random() * 2 - 1) * 35
         local q = { p[1], p[2], p[3] }
         for _ = 1, 3 + math.random(4) do
-            local n = { q[1] + dx + (math.random() * 2 - 1) * 18, q[2] + dy + (math.random() * 2 - 1) * 18, q[3] - 18 - math.random() * 22 }
+            local n = {
+                q[1] + dx + (math.random() * 2 - 1) * 18,
+                q[2] + dy + (math.random() * 2 - 1) * 18,
+                q[3] - 18 - math.random() * 22,
+            }
             if n[3] < 0 then break end
             wire.seg(s, q, n)
             q = n
@@ -107,13 +125,22 @@ function M.new(pinned)
         for _, fl in ipairs(C.flashes or {}) do
             if t >= fl[1] and t < fl[2] then lit = true end
         end
-        if lit ~= C.lit then sp.drop("cloud"); sp.drop("bolt"); C.lit = lit end
+        if lit ~= C.lit then
+            sp.drop("cloud")
+            sp.drop("bolt")
+            C.lit = lit
+        end
         local function pose() return { lon = lon, lat = lat, alt = alt, heading = heading, pitch = 0, roll = 0 } end
         sp.put("cloud", SH.cloud, lit and "#8a8db3" or "#3d405b", pose())
         sp.put("rain", SH.rain, "#6c7086", pose())
         if lit then sp.put("bolt", C.bolt, "#fffbe0", pose()) end
     end)
-    tps.on_change(function(f) if not f then sp.clear(); C.lit = nil end end)
+    tps.on_change(function(f)
+        if not f then
+            sp.clear()
+            C.lit = nil
+        end
+    end)
     return tps.creature()
 end
 

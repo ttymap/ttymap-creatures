@@ -6,10 +6,31 @@
 local M = {}
 
 local KINDS = {
-    "dragon", "blue_whale", "whale", "wyvern", "phoenix", "cranes", "kraken", "pegasus", "griffin", "mantas",
-    "airship", "sky_ship", "mothership", "balloons",
-    "fireworks", "aurora", "meteors", "tornado", "thundercloud", "rainbow", "sakura",
-    "sky_castle", "torii", "robot", "buddha",
+    "dragon",
+    "blue_whale",
+    "whale",
+    "wyvern",
+    "phoenix",
+    "cranes",
+    "kraken",
+    "pegasus",
+    "griffin",
+    "mantas",
+    "airship",
+    "sky_ship",
+    "mothership",
+    "balloons",
+    "fireworks",
+    "aurora",
+    "meteors",
+    "tornado",
+    "thundercloud",
+    "rainbow",
+    "sakura",
+    "sky_castle",
+    "torii",
+    "robot",
+    "buddha",
 }
 -- Here, so that the list loads no model: they draw with the flight plugin.
 local NAMES = {
@@ -51,7 +72,9 @@ local company = {}
 local function companion(kind)
     local with = company[kind]
     if with then
-        for _, h in ipairs(with.hooks) do h:remove() end
+        for _, h in ipairs(with.hooks) do
+            h:remove()
+        end
         with.creature.clear()
         company[kind] = nil
         return
@@ -62,7 +85,9 @@ local function companion(kind)
         creature = creature,
         hooks = {
             tps.on_step(function(f, frame) creature.step(f, frame) end),
-            tps.on_change(function(f) if not f then creature.clear() end end),
+            tps.on_change(function(f)
+                if not f then creature.clear() end
+            end),
         },
     }
 end
@@ -79,7 +104,9 @@ local show
 local function gallery()
     if show then
         show.tick:remove()
-        for _, e in ipairs(show.row) do e.creature.clear() end
+        for _, e in ipairs(show.row) do
+            e.creature.clear()
+        end
         show = nil
         return
     end
@@ -90,7 +117,9 @@ local function gallery()
         local lon, lat = offset(cam.lon, cam.lat, cam.heading, ROW[kind], AHEAD)
         show.row[#show.row + 1] = {
             creature = require("plugin.creatures." .. kind).new(true),
-            lon = lon, lat = lat, heading = (cam.heading + 90) % 360,
+            lon = lon,
+            lat = lat,
+            heading = (cam.heading + 90) % 360,
         }
     end
     show.tick = ttymap.on_tick(function(frame, dt)
@@ -103,8 +132,16 @@ local function gallery()
         dt = math.min(dt or 0.04, 0.1)
         for _, e in ipairs(show.row) do
             e.creature.step({
-                id = "creatures", lon = e.lon, lat = e.lat, alt = show.alt, heading = e.heading,
-                pitch = 0, roll = 0, speed = 0, span = 10, dt = dt,
+                id = "creatures",
+                lon = e.lon,
+                lat = e.lat,
+                alt = show.alt,
+                heading = e.heading,
+                pitch = 0,
+                roll = 0,
+                speed = 0,
+                span = 10,
+                dt = dt,
             }, frame)
         end
     end)
@@ -145,7 +182,9 @@ local tour
 
 local function stop_tour()
     tour.tick:remove()
-    for _, e in ipairs(tour.stops) do e.creature.clear() end
+    for _, e in ipairs(tour.stops) do
+        e.creature.clear()
+    end
     tour = nil
 end
 
@@ -155,7 +194,8 @@ local function eye(e, b)
     return {
         lon = e.lon + e.radius * math.sin(d) / (111320 * math.cos(math.rad(e.lat))),
         lat = e.lat + e.radius * math.cos(d) / 111320,
-        alt = e.eye, heading = (b + 180) % 360,
+        alt = e.eye,
+        heading = (b + 180) % 360,
     }
 end
 
@@ -185,7 +225,9 @@ local function start_tour()
             if not e.alt then
                 if e.look then
                     local g = frame:elevation(e.lon, e.lat)
-                    if g then e.alt, e.eye = g, g + e.look end
+                    if g then
+                        e.alt, e.eye = g, g + e.look
+                    end
                 else
                     e.alt = tour.ground + ABOVE + e.up
                     e.eye = e.alt
@@ -196,8 +238,16 @@ local function start_tour()
         for _, e in ipairs(tour.stops) do
             if e.alt then
                 e.creature.step({
-                    id = "creatures", lon = e.lon, lat = e.lat, alt = e.alt, heading = (tour.heading + 90) % 360,
-                    pitch = 0, roll = 0, speed = 0, span = 10, dt = dt,
+                    id = "creatures",
+                    lon = e.lon,
+                    lat = e.lat,
+                    alt = e.alt,
+                    heading = (tour.heading + 90) % 360,
+                    pitch = 0,
+                    roll = 0,
+                    speed = 0,
+                    span = 10,
+                    dt = dt,
                 }, frame)
             end
         end
@@ -208,7 +258,10 @@ local function start_tour()
         tour.t = tour.t + dt
         local leg = ORBIT + MOVE
         local u = tour.t - (i - 1) * leg
-        if tour.at ~= i then tour.at = i; ttymap.notify(e.line) end
+        if tour.at ~= i then
+            tour.at = i
+            ttymap.notify(e.line)
+        end
         local from = tour.heading + 150
         local p
         if u < MOVE and i > 1 then
@@ -216,14 +269,25 @@ local function start_tour()
             local k = u / MOVE
             k = k * k * (3 - 2 * k)
             p = {
-                lon = a.lon + (b.lon - a.lon) * k, lat = a.lat + (b.lat - a.lat) * k, alt = a.alt + (b.alt - a.alt) * k,
+                lon = a.lon + (b.lon - a.lon) * k,
+                lat = a.lat + (b.lat - a.lat) * k,
+                alt = a.alt + (b.alt - a.alt) * k,
                 heading = (a.heading + ((b.heading - a.heading + 540) % 360 - 180) * k) % 360,
             }
         else
             local s = i > 1 and MOVE or 0
             p = eye(e, from + SWEEP * (u - s) / (leg - s))
         end
-        ttymap.map.set_camera({ mode = "3d", lon = p.lon, lat = p.lat, alt = p.alt, eye = true, sea = true, heading = p.heading, pitch = 90 })
+        ttymap.map.set_camera({
+            mode = "3d",
+            lon = p.lon,
+            lat = p.lat,
+            alt = p.alt,
+            eye = true,
+            sea = true,
+            heading = p.heading,
+            pitch = 90,
+        })
     end)
 end
 
@@ -256,7 +320,9 @@ local function open()
         filter = function(query) found = rows(query) end,
         items = function()
             local out = {}
-            for i, row in ipairs(found) do out[i] = { label = row.label, hint = row.hint or "" } end
+            for i, row in ipairs(found) do
+                out[i] = { label = row.label, hint = row.hint or "" }
+            end
             return out
         end,
         execute = function(idx)
@@ -265,8 +331,6 @@ local function open()
     })
 end
 
-function M.setup()
-    ttymap.register_palette_command({ label = "Creatures", invoke = open })
-end
+function M.setup() ttymap.register_palette_command({ label = "Creatures", invoke = open }) end
 
 return M

@@ -10,12 +10,15 @@ local function mantle()
     local s, f = {}, {}
     local pts, r = {}, {}
     local prof = { { 0, 6 }, { 6, 8 }, { 12, 8.5 }, { 18, 8 }, { 24, 6.5 }, { 29, 4 }, { 33, 1.5 }, { 35, 0.2 } }
-    for i, p in ipairs(prof) do pts[i], r[i] = { 0, p[1], 0 }, p[2] end
+    for i, p in ipairs(prof) do
+        pts[i], r[i] = { 0, p[1], 0 }, p[2]
+    end
     kit.tube(f, pts, r, 10)
     -- the fins at the tip
     for _, side in ipairs({ -1, 1 }) do
         local fin = { { side * 4, 24, 0 }, { side * 13, 30, 0 }, { side * 1, 35, 0 } }
-        wire.face(f, fin); wire.ring(s, fin)
+        wire.face(f, fin)
+        wire.ring(s, fin)
     end
     wire.seg(s, { 0, 0, 8.4 }, { 0, 34, 0.5 })
     wire.seg(s, { 0, 0, -8.4 }, { 0, 34, -0.5 })
@@ -32,7 +35,8 @@ local function eyes()
             local a = 2 * math.pi * (i - 1) / 8
             ring[i] = { side * 6.1, -3.5 + 2.2 * math.cos(a), 2.2 * math.sin(a) }
         end
-        wire.face(f, ring); wire.ring(s, ring)
+        wire.face(f, ring)
+        wire.ring(s, ring)
     end
     return { s = s, f = f }
 end
@@ -59,7 +63,9 @@ local function arms(t, open)
             r[#r + 1] = (long and 1.0 or 1.6) * (1 - j / 10) + 0.2
         end
         kit.tube(f, pts, r, 4)
-        for j = 2, #pts do wire.seg(s, pts[j - 1], pts[j]) end
+        for j = 2, #pts do
+            wire.seg(s, pts[j - 1], pts[j])
+        end
         if long then -- the club at the end
             local e = pts[#pts]
             kit.tube(f, { e, { e[1] * 1.05, e[2] - 8, e[3] * 1.05 } }, { 1.6, 0.3 }, 5)
@@ -86,9 +92,16 @@ function M.new(pinned)
         local pose = { lon = lon, lat = lat, alt = alt, heading = heading, pitch = 4 * math.sin(t * 0.3), roll = 0 }
         sp.put("body", BODY, RED, pose)
         sp.drop("arms")
-        sp.put("arms", arms(t, open), "#9c2f45", { lon = lon, lat = lat, alt = alt, heading = heading, pitch = pose.pitch, roll = 0 })
+        sp.put(
+            "arms",
+            arms(t, open),
+            "#9c2f45",
+            { lon = lon, lat = lat, alt = alt, heading = heading, pitch = pose.pitch, roll = 0 }
+        )
     end)
-    tps.on_change(function(f) if not f then sp.clear() end end)
+    tps.on_change(function(f)
+        if not f then sp.clear() end
+    end)
     return tps.creature()
 end
 

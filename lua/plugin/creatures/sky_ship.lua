@@ -10,11 +10,20 @@ local function hull()
     local prof = { { -20, 5, 4 }, { -12, 7, 6 }, { 0, 7.5, 6.5 }, { 12, 6.5, 5.5 }, { 19, 3.5, 3.5 }, { 24, 0.5, 1 } }
     local rings = {}
     for k, p in ipairs(prof) do
-        rings[k] = { { -p[2], p[1], 0 }, { -p[2] * 0.8, p[1], -p[3] * 0.6 }, { 0, p[1], -p[3] }, { p[2] * 0.8, p[1], -p[3] * 0.6 }, { p[2], p[1], 0 } }
+        rings[k] = {
+            { -p[2], p[1], 0 },
+            { -p[2] * 0.8, p[1], -p[3] * 0.6 },
+            { 0, p[1], -p[3] },
+            { p[2] * 0.8, p[1], -p[3] * 0.6 },
+            { p[2], p[1], 0 },
+        }
     end
     for k = 2, #rings do
-        for j = 2, 5 do wire.face(f, { rings[k - 1][j - 1], rings[k][j - 1], rings[k][j], rings[k - 1][j] }) end
-        wire.seg(s, rings[k - 1][1], rings[k][1]); wire.seg(s, rings[k - 1][5], rings[k][5])
+        for j = 2, 5 do
+            wire.face(f, { rings[k - 1][j - 1], rings[k][j - 1], rings[k][j], rings[k - 1][j] })
+        end
+        wire.seg(s, rings[k - 1][1], rings[k][1])
+        wire.seg(s, rings[k - 1][5], rings[k][5])
         wire.seg(s, rings[k - 1][3], rings[k][3])
     end
     wire.face(f, rings[1]) -- the transom
@@ -36,7 +45,8 @@ local function rigging()
             wire.seg(s, { -w, m[1], m[2] * h }, { w, m[1], m[2] * h })
         end
         wire.seg(s, { 0, m[1], m[2] }, { 0, 34, 6 })
-        wire.seg(s, { -7, m[1] - 2, 0 }, { 0, m[1], m[2] }); wire.seg(s, { 7, m[1] - 2, 0 }, { 0, m[1], m[2] })
+        wire.seg(s, { -7, m[1] - 2, 0 }, { 0, m[1], m[2] })
+        wire.seg(s, { 7, m[1] - 2, 0 }, { 0, m[1], m[2] })
     end
     return { s = s, f = {} }
 end
@@ -45,19 +55,28 @@ end
 local function sails(gust)
     local s, f = {}, {}
     for _, m in ipairs({ { 14, 26 }, { 0, 32 }, { -12, 24 } }) do
-        for i, band in ipairs({ { 0.45, 0.75 }, { 0.75, 0.97 } }) do
+        for _, band in ipairs({ { 0.45, 0.75 }, { 0.75, 0.97 } }) do
             local lo, hi = m[2] * band[1], m[2] * band[2]
             local wl, wh = 9 * (1.2 - band[1]), 9 * (1.2 - band[2])
             local b = 1.5 + 1.5 * gust
-            local pts = { { -wh, m[1], hi }, { wh, m[1], hi }, { wl * 0.95, m[1] + b * 0.6, lo }, { 0, m[1] + b, (lo + hi) / 2 }, { -wl * 0.95, m[1] + b * 0.6, lo } }
-            wire.face(f, { pts[4], pts[1], pts[2] }); wire.face(f, { pts[4], pts[2], pts[3] }); wire.face(f, { pts[4], pts[5], pts[1] })
+            local pts = {
+                { -wh, m[1], hi },
+                { wh, m[1], hi },
+                { wl * 0.95, m[1] + b * 0.6, lo },
+                { 0, m[1] + b, (lo + hi) / 2 },
+                { -wl * 0.95, m[1] + b * 0.6, lo },
+            }
+            wire.face(f, { pts[4], pts[1], pts[2] })
+            wire.face(f, { pts[4], pts[2], pts[3] })
+            wire.face(f, { pts[4], pts[5], pts[1] })
             wire.face(f, { pts[4], pts[3], pts[5] })
             wire.ring(s, { pts[1], pts[2], pts[3], pts[5] })
         end
     end
     -- jib
     local j = { { 0, 34, 6 }, { 0, 14, 25 }, { 0, 18, 2 } }
-    wire.face(f, j); wire.ring(s, j)
+    wire.face(f, j)
+    wire.ring(s, j)
     return { s = s, f = f }
 end
 
@@ -99,17 +118,34 @@ function M.new(pinned)
         P.t = P.t + dt
         local t = P.t
         local lon, lat, alt, heading = kit.follow(P, f, pinned, -150, 140, 20, 0.6)
-        local pose = { lon = lon, lat = lat, alt = alt + 3 * math.sin(t * 0.6), heading = heading, pitch = 3 * math.sin(t * 0.6 + 1), roll = 4 * math.sin(t * 0.45) }
+        local pose = {
+            lon = lon,
+            lat = lat,
+            alt = alt + 3 * math.sin(t * 0.6),
+            heading = heading,
+            pitch = 3 * math.sin(t * 0.6 + 1),
+            roll = 4 * math.sin(t * 0.45),
+        }
         local g = math.floor((math.sin(t * 0.7) + 1) * 1.49) + 1
-        if g ~= P.gust then sp.drop("ship"); P.gust = g end
+        if g ~= P.gust then
+            sp.drop("ship")
+            P.gust = g
+        end
         sp.put("ship", SHIPS[g], ROPE, pose)
         local flap = 12 * math.sin(t * 1.4)
         for key, side in pairs({ lw = -1, rw = 1 }) do
             local l, a, z = kit.place({ lon = lon, lat = lat, alt = pose.alt, heading = heading }, side * 7, 2, -1)
-            sp.put(key, SH[key], "#d9c9a3", { lon = l, lat = a, alt = z, heading = heading, pitch = pose.pitch, roll = pose.roll + side * -flap })
+            sp.put(
+                key,
+                SH[key],
+                "#d9c9a3",
+                { lon = l, lat = a, alt = z, heading = heading, pitch = pose.pitch, roll = pose.roll + side * -flap }
+            )
         end
     end)
-    tps.on_change(function(f) if not f then sp.clear() end end)
+    tps.on_change(function(f)
+        if not f then sp.clear() end
+    end)
     return tps.creature()
 end
 

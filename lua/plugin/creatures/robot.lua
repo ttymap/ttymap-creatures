@@ -8,10 +8,23 @@ local M = { name = "Giant robot" }
 local function block(s, f, x0, y0, z0, x1, y1, z1)
     wire.box(s, x0, y0, z0, x1, y1, z1)
     local c = {
-        { x0, y0, z0 }, { x1, y0, z0 }, { x1, y1, z0 }, { x0, y1, z0 },
-        { x0, y0, z1 }, { x1, y0, z1 }, { x1, y1, z1 }, { x0, y1, z1 },
+        { x0, y0, z0 },
+        { x1, y0, z0 },
+        { x1, y1, z0 },
+        { x0, y1, z0 },
+        { x0, y0, z1 },
+        { x1, y0, z1 },
+        { x1, y1, z1 },
+        { x0, y1, z1 },
     }
-    for _, q in ipairs({ { 1, 2, 3, 4 }, { 5, 8, 7, 6 }, { 1, 5, 6, 2 }, { 2, 6, 7, 3 }, { 3, 7, 8, 4 }, { 4, 8, 5, 1 } }) do
+    for _, q in ipairs({
+        { 1, 2, 3, 4 },
+        { 5, 8, 7, 6 },
+        { 1, 5, 6, 2 },
+        { 2, 6, 7, 3 },
+        { 3, 7, 8, 4 },
+        { 4, 8, 5, 1 },
+    }) do
         wire.face(f, { c[q[1]], c[q[2]], c[q[3]], c[q[4]] })
     end
 end
@@ -24,7 +37,8 @@ local function torso()
     block(s, f, 10, -4, 18, 15, 4, 24)
     block(s, f, -4, -4, 22, 4, 4, 30) -- head
     wire.seg(s, { 0, 0, 30 }, { 0, 0, 36 }) -- antenna
-    wire.seg(s, { -4, 0, 30 }, { -7, -2, 35 }); wire.seg(s, { 4, 0, 30 }, { 7, -2, 35 })
+    wire.seg(s, { -4, 0, 30 }, { -7, -2, 35 })
+    wire.seg(s, { 4, 0, 30 }, { 7, -2, 35 })
     return { s = s, f = f }
 end
 
@@ -63,7 +77,8 @@ end
 local WHITE = "#e8e8ec"
 local SH = {
     body = kit.join({ { torso(), WHITE }, { trim(), "#1d3557", false }, { visor(), "#4cc9f0", false } }),
-    leg = leg(), arm = arm(),
+    leg = leg(),
+    arm = arm(),
 }
 
 function M.new(pinned)
@@ -83,16 +98,29 @@ function M.new(pinned)
         local swing = 24 * math.sin(ph)
         local bob = 1.2 * math.abs(math.cos(ph))
         local origin = { lon = lon, lat = lat, alt = alt + 31 + bob, heading = heading }
-        local pose = { lon = lon, lat = lat, alt = alt + 31 + bob, heading = heading, pitch = 0, roll = 2 * math.sin(ph) }
+        local pose =
+            { lon = lon, lat = lat, alt = alt + 31 + bob, heading = heading, pitch = 0, roll = 2 * math.sin(ph) }
         sp.put("body", SH.body, WHITE, pose)
         for _, side in ipairs({ -1, 1 }) do
             local hl, ha, hz = kit.place(origin, side * 5, 0, 0)
-            sp.put("leg" .. side, SH.leg, "#c9ccd4", { lon = hl, lat = ha, alt = hz, heading = heading, pitch = side * swing, roll = 0 })
+            sp.put(
+                "leg" .. side,
+                SH.leg,
+                "#c9ccd4",
+                { lon = hl, lat = ha, alt = hz, heading = heading, pitch = side * swing, roll = 0 }
+            )
             local al, aa, az = kit.place(origin, side * 13, 0, 18)
-            sp.put("arm" .. side, SH.arm, WHITE, { lon = al, lat = aa, alt = az, heading = heading, pitch = -side * swing * 0.8, roll = side * -6 })
+            sp.put(
+                "arm" .. side,
+                SH.arm,
+                WHITE,
+                { lon = al, lat = aa, alt = az, heading = heading, pitch = -side * swing * 0.8, roll = side * -6 }
+            )
         end
     end)
-    tps.on_change(function(f) if not f then sp.clear() end end)
+    tps.on_change(function(f)
+        if not f then sp.clear() end
+    end)
     return tps.creature()
 end
 

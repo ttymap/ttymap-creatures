@@ -10,13 +10,27 @@ function M.hooks()
     local steps, changes = {}, {}
     local none = { remove = function() end }
     local h = {}
-    function h.on_step(fn) steps[#steps + 1] = fn; return none end
-    function h.on_change(fn) changes[#changes + 1] = fn; return none end
+    function h.on_step(fn)
+        steps[#steps + 1] = fn
+        return none
+    end
+    function h.on_change(fn)
+        changes[#changes + 1] = fn
+        return none
+    end
     function h.current() return nil end
     function h.creature()
         return {
-            step = function(f, frame) for _, fn in ipairs(steps) do fn(f, frame) end end,
-            clear = function() for _, fn in ipairs(changes) do fn(nil) end end,
+            step = function(f, frame)
+                for _, fn in ipairs(steps) do
+                    fn(f, frame)
+                end
+            end,
+            clear = function()
+                for _, fn in ipairs(changes) do
+                    fn(nil)
+                end
+            end,
         }
     end
     return h
@@ -27,15 +41,23 @@ function M.space()
     local S = { models = {} }
     function S.put(key, shape, color, pose)
         local m = S.models[key]
-        if m then m:set(pose); return end
+        if m then
+            m:set(pose)
+            return
+        end
         pose.segments, pose.faces, pose.face_colors, pose.color, pose.sea = shape.s, shape.f, shape.c, color, true
         S.models[key] = ttymap.map.add_model(pose)
     end
     function S.drop(key)
-        if S.models[key] then S.models[key]:remove(); S.models[key] = nil end
+        if S.models[key] then
+            S.models[key]:remove()
+            S.models[key] = nil
+        end
     end
     function S.clear()
-        for key in pairs(S.models) do S.drop(key) end
+        for key in pairs(S.models) do
+            S.drop(key)
+        end
     end
     return S
 end
@@ -48,9 +70,14 @@ function M.join(parts)
     local s, f, c = {}, {}, {}
     for _, p in ipairs(parts) do
         if p[3] ~= false then
-            for _, seg in ipairs(p[1].s) do s[#s + 1] = seg end
+            for _, seg in ipairs(p[1].s) do
+                s[#s + 1] = seg
+            end
         end
-        for _, face in ipairs(p[1].f) do f[#f + 1] = face; c[#c + 1] = p[2] end
+        for _, face in ipairs(p[1].f) do
+            f[#f + 1] = face
+            c[#c + 1] = p[2]
+        end
     end
     return { s = s, f = f, c = c }
 end
@@ -66,8 +93,11 @@ end
 -- Ahead and up for a heading and pitch, as east, north, up vectors.
 function M.basis(heading, pitch)
     local h, p = math.rad(heading), math.rad(pitch)
-    return { math.sin(h) * math.cos(p), math.cos(h) * math.cos(p), math.sin(p) },
-        { -math.sin(h) * math.sin(p), -math.cos(h) * math.sin(p), math.cos(p) }
+    return { math.sin(h) * math.cos(p), math.cos(h) * math.cos(p), math.sin(p) }, {
+        -math.sin(h) * math.sin(p),
+        -math.cos(h) * math.sin(p),
+        math.cos(p),
+    }
 end
 
 -- A pose moved by `v` metres east, north and up.
@@ -76,7 +106,9 @@ function M.shift(pose, v)
         lon = pose.lon + v[1] / (111320 * math.cos(math.rad(pose.lat))),
         lat = pose.lat + v[2] / 111320,
         alt = pose.alt + v[3],
-        heading = pose.heading, pitch = pose.pitch, roll = pose.roll,
+        heading = pose.heading,
+        pitch = pose.pitch,
+        roll = pose.roll,
     }
 end
 
@@ -95,7 +127,9 @@ end
 function M.follow(S, f, pinned, right, ahead, up, rate)
     if pinned then return f.lon, f.lat, f.alt, f.heading end
     local tl, ta, tz = M.place(f, right, ahead, up)
-    if not S.lon then S.lon, S.lat, S.alt, S.heading = tl, ta, tz, f.heading end
+    if not S.lon then
+        S.lon, S.lat, S.alt, S.heading = tl, ta, tz, f.heading
+    end
     local k = math.min(1, (f.dt or 0.04) * (rate or 1))
     S.lon, S.lat, S.alt = S.lon + (tl - S.lon) * k, S.lat + (ta - S.lat) * k, S.alt + (tz - S.alt) * k
     S.heading = (S.heading + ((f.heading - S.heading + 540) % 360 - 180) * k) % 360
@@ -111,7 +145,9 @@ function M.tube(f, pts, r, n)
         local o = pts[math.max(i - 1, 1)]
         local d = { q[1] - o[1], q[2] - o[2], q[3] - o[3] }
         local len = math.sqrt(d[1] ^ 2 + d[2] ^ 2 + d[3] ^ 2)
-        if len == 0 then d, len = { 0, 1, 0 }, 1 end
+        if len == 0 then
+            d, len = { 0, 1, 0 }, 1
+        end
         d = { d[1] / len, d[2] / len, d[3] / len }
         local a = math.abs(d[3]) < 0.9 and { 0, 0, 1 } or { 1, 0, 0 }
         local u = { d[2] * a[3] - d[3] * a[2], d[3] * a[1] - d[1] * a[3], d[1] * a[2] - d[2] * a[1] }

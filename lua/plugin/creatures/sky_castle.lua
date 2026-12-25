@@ -15,13 +15,20 @@ local function rock()
         top[i] = { w * math.cos(a), w * math.sin(a), 0 }
     end
     local mid = {}
-    for i, p in ipairs(top) do mid[i] = { p[1] * 0.7, p[2] * 0.7, -35 - 8 * math.sin(i * 1.7) } end
+    for i, p in ipairs(top) do
+        mid[i] = { p[1] * 0.7, p[2] * 0.7, -35 - 8 * math.sin(i * 1.7) }
+    end
     local low = {}
-    for i, p in ipairs(top) do low[i] = { p[1] * 0.3, p[2] * 0.3, -80 - 10 * math.cos(i * 1.3) } end
+    for i, p in ipairs(top) do
+        low[i] = { p[1] * 0.3, p[2] * 0.3, -80 - 10 * math.cos(i * 1.3) }
+    end
     wire.band(f, top, mid)
     wire.band(f, mid, low)
     wire.cone(f, low, { 5, -4, -120 })
-    for i = 1, 14, 2 do wire.seg(s, top[i], mid[i]); wire.seg(s, mid[i], low[i]) end
+    for i = 1, 14, 2 do
+        wire.seg(s, top[i], mid[i])
+        wire.seg(s, mid[i], low[i])
+    end
     return { s = s, f = f }
 end
 
@@ -76,7 +83,10 @@ local function walls()
     -- the keep and its tall tower
     wire.box(s, -12, -12, 0, 12, 12, 30)
     for _, side in ipairs({ { -12, -12, 12, -12 }, { 12, -12, 12, 12 }, { 12, 12, -12, 12 }, { -12, 12, -12, -12 } }) do
-        wire.face(f, { { side[1], side[2], 0 }, { side[3], side[4], 0 }, { side[3], side[4], 30 }, { side[1], side[2], 30 } })
+        wire.face(
+            f,
+            { { side[1], side[2], 0 }, { side[3], side[4], 0 }, { side[3], side[4], 30 }, { side[1], side[2], 30 } }
+        )
     end
     tower(s, f, 0, 0, 6, 55)
     return { s = s, f = f }
@@ -92,7 +102,9 @@ local function roofs()
         end
         wire.cone(f, base, { x, y, z + h })
     end
-    for _, c in ipairs({ { 32, 32 }, { -32, 32 }, { -32, -32 }, { 32, -32 } }) do roof(c[1], c[2], 6.5, 22, 12) end
+    for _, c in ipairs({ { 32, 32 }, { -32, 32 }, { -32, -32 }, { 32, -32 } }) do
+        roof(c[1], c[2], 6.5, 22, 12)
+    end
     roof(0, 0, 8, 55, 20)
     wire.seg(s, { 0, 0, 75 }, { 0, 0, 82 })
     wire.face(f, { { 0, 0, 82 }, { 6, 0, 80 }, { 0, 0, 78 } }) -- a pennant
@@ -107,15 +119,23 @@ local function falls(t)
         local pts = {}
         for k = 0, 10 do
             local d = k * 14
-            pts[#pts + 1] = { x0 + math.sin(t * 3 + i + k) * 0.6 * k * 0.3, -R * 0.95 - k * 1.5 - 0.02 * d * d * 0.05, -d }
+            pts[#pts + 1] =
+                { x0 + math.sin(t * 3 + i + k) * 0.6 * k * 0.3, -R * 0.95 - k * 1.5 - 0.02 * d * d * 0.05, -d }
         end
-        for k = 2, #pts, 2 do wire.seg(s, pts[k - 1], pts[k]) end
+        for k = 2, #pts, 2 do
+            wire.seg(s, pts[k - 1], pts[k])
+        end
     end
     return { s = s, f = {} }
 end
 
 local STONE = "#d8d2c4"
-local ISLAND = kit.join({ { rock(), "#6b4f3a", false }, { grass(), "#4c9a4a", false }, { walls(), STONE }, { roofs(), "#2f5d9e" } })
+local ISLAND = kit.join({
+    { rock(), "#6b4f3a", false },
+    { grass(), "#4c9a4a", false },
+    { walls(), STONE },
+    { roofs(), "#2f5d9e" },
+})
 local FALLS = { falls(0), falls(0.35), falls(0.7) }
 
 function M.new(pinned)
@@ -132,18 +152,35 @@ function M.new(pinned)
             lon, lat, alt = f.lon, f.lat, f.alt
         else
             local tl, ta, tz = kit.place(f, -260, 420, 60)
-            if not K.lon then K.lon, K.lat, K.alt = tl, ta, tz end
+            if not K.lon then
+                K.lon, K.lat, K.alt = tl, ta, tz
+            end
             local k = math.min(1, dt * 0.4)
             K.lon, K.lat, K.alt = K.lon + (tl - K.lon) * k, K.lat + (ta - K.lat) * k, K.alt + (tz - K.alt) * k
             lon, lat, alt = K.lon, K.lat, K.alt
         end
-        local pose = { lon = lon, lat = lat, alt = alt + 3 * math.sin(t * 0.35), heading = (f.heading + t * 4) % 360, pitch = 0, roll = 1.2 * math.sin(t * 0.25) }
+        local pose = {
+            lon = lon,
+            lat = lat,
+            alt = alt + 3 * math.sin(t * 0.35),
+            heading = (f.heading + t * 4) % 360,
+            pitch = 0,
+            roll = 1.2 * math.sin(t * 0.25),
+        }
         sp.put("island", ISLAND, STONE, pose)
         local frame = math.floor(t / 0.15) % #FALLS + 1
-        if frame ~= K.frame then sp.drop("falls"); K.frame = frame end
+        if frame ~= K.frame then
+            sp.drop("falls")
+            K.frame = frame
+        end
         sp.put("falls", FALLS[frame], "#bfe6ff", pose)
     end)
-    tps.on_change(function(f) if not f then sp.clear(); K.frame = 0 end end)
+    tps.on_change(function(f)
+        if not f then
+            sp.clear()
+            K.frame = 0
+        end
+    end)
     return tps.creature()
 end
 

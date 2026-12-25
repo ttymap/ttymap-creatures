@@ -10,11 +10,24 @@ local function hull()
     local s, f = {}, {}
     local prof = { { 0, 30 }, { 25, 28 }, { 55, 20 }, { 85, 10 }, { R, 2 }, { 85, -6 }, { 50, -11 }, { 20, -12 } }
     local rings = {}
-    for k, p in ipairs(prof) do rings[k] = kit.ring(24, 0, p[1], p[1], 0); for _, q in ipairs(rings[k]) do q[3], q[2] = p[2], q[3] end end
-    for k = 2, #rings do wire.band(f, rings[k - 1], rings[k]) end
+    for k, p in ipairs(prof) do
+        rings[k] = kit.ring(24, 0, p[1], p[1], 0)
+        for _, q in ipairs(rings[k]) do
+            q[3], q[2] = p[2], q[3]
+        end
+    end
+    for k = 2, #rings do
+        wire.band(f, rings[k - 1], rings[k])
+    end
     wire.face(f, rings[#rings])
-    wire.ring(s, rings[5]); wire.ring(s, rings[3]); wire.ring(s, rings[7])
-    for i = 1, 24, 3 do for k = 2, #rings do wire.seg(s, rings[k - 1][i], rings[k][i]) end end
+    wire.ring(s, rings[5])
+    wire.ring(s, rings[3])
+    wire.ring(s, rings[7])
+    for i = 1, 24, 3 do
+        for k = 2, #rings do
+            wire.seg(s, rings[k - 1][i], rings[k][i])
+        end
+    end
     return { s = s, f = f }
 end
 
@@ -22,10 +35,16 @@ local function dome()
     local s, f = {}, {}
     local rings = {}
     for k, p in ipairs({ { 28, 30 }, { 24, 40 }, { 14, 47 }, { 2, 49 } }) do
-        rings[k] = kit.ring(16, 0, p[1], p[1], 0); for _, q in ipairs(rings[k]) do q[3], q[2] = p[2], q[3] end
+        rings[k] = kit.ring(16, 0, p[1], p[1], 0)
+        for _, q in ipairs(rings[k]) do
+            q[3], q[2] = p[2], q[3]
+        end
     end
-    for k = 2, #rings do wire.band(f, rings[k - 1], rings[k]) end
-    wire.ring(s, rings[1]); wire.ring(s, rings[2])
+    for k = 2, #rings do
+        wire.band(f, rings[k - 1], rings[k])
+    end
+    wire.ring(s, rings[1])
+    wire.ring(s, rings[2])
     return { s = s, f = f }
 end
 
@@ -47,7 +66,16 @@ local function beam(k)
     for j = 0, 4 do
         local d = ((j + k) / 5) * 260
         local r = 18 + d * 0.25
-        wire.ring(s, (function() local p = kit.ring(20, 0, r, r, 0); for _, q in ipairs(p) do q[3], q[2] = -12 - d, q[3] end return p end)())
+        wire.ring(
+            s,
+            (function()
+                local p = kit.ring(20, 0, r, r, 0)
+                for _, q in ipairs(p) do
+                    q[3], q[2] = -12 - d, q[3]
+                end
+                return p
+            end)()
+        )
     end
     for i = 0, 7 do
         local a = i * math.pi / 4
@@ -57,9 +85,12 @@ local function beam(k)
 end
 
 local GREY = "#8d99ae"
-local SH = { saucer = kit.join({ { hull(), GREY }, { dome(), "#9ef0ff", false } }), a = lights(true), b = lights(false) }
+local SH =
+    { saucer = kit.join({ { hull(), GREY }, { dome(), "#9ef0ff", false } }), a = lights(true), b = lights(false) }
 local BEAMS = {}
-for i = 1, 6 do BEAMS[i] = beam((i - 1) / 6) end
+for i = 1, 6 do
+    BEAMS[i] = beam((i - 1) / 6)
+end
 
 function M.new(pinned)
     local tps = kit.hooks()
@@ -78,10 +109,15 @@ function M.new(pinned)
         sp.put("a", SH.a, blink and "#ff4d6d" or "#7cf7ff", spin)
         sp.put("b", SH.b, blink and "#7cf7ff" or "#ff4d6d", spin)
         local b = math.floor(t * 6) % #BEAMS + 1
-        if b ~= U.beam then sp.drop("beam"); U.beam = b end
+        if b ~= U.beam then
+            sp.drop("beam")
+            U.beam = b
+        end
         sp.put("beam", BEAMS[b], "#b8fff2", pose)
     end)
-    tps.on_change(function(f) if not f then sp.clear() end end)
+    tps.on_change(function(f)
+        if not f then sp.clear() end
+    end)
     return tps.creature()
 end
 
