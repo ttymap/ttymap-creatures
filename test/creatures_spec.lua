@@ -44,6 +44,10 @@ local function fly(tps_opts)
     return models
 end
 
+local function pick(row)
+    t.keys(":", "Creatures", "Enter", row, "Enter")
+end
+
 local CREATURES = {
     { "dragon", "Dragon" }, { "blue_whale", "Blue whale" }, { "whale", "Whale" }, { "wyvern", "Wyvern" },
     { "phoenix", "Phoenix" }, { "cranes", "Cranes" }, { "kraken", "Kraken" }, { "pegasus", "Pegasus" },
@@ -61,19 +65,30 @@ describe("creatures", function()
         it(name .. " keeps the aircraft company and leaves when run again", function()
             local models = fly()
             local alone = models()
-            t.keys(":", "Creature: " .. name, "Enter")
+            pick(name)
             assert(package.loaded["plugin.creatures." .. kind], "the palette ran another creature")
             t.step(600) -- 10 s, past the whales' blows and the thundercloud's strikes
             assert(models() > alone, name .. " put nothing on the map")
-            t.keys(":", "Creature: " .. name, "Enter")
+            pick(name)
             t.step(2)
             assert(models() == alone, name .. " left " .. (models() - alone) .. " models behind")
         end)
     end
 
+    it("one command lists them all and says which is with you", function()
+        fly()
+        t.keys(":", "creature")
+        local _, rows = t.screen():gsub("[Cc]reatures?[^\n]*", "")
+        assert(rows == 2, "not one row under the prompt:\n" .. t.screen())
+        t.keys("Enter", "dragon")
+        assert(not t.screen():find("with you", 1, true), "the dragon is not with you yet")
+        t.keys("Enter", ":", "Creatures", "Enter", "dragon")
+        assert(t.screen():find("Dragon%s+%[with you%]"), "no word that the dragon is with you:\n" .. t.screen())
+    end)
+
     it("a creature leaves when the flight ends", function()
         local models = fly()
-        t.keys(":", "Creature: Phoenix", "Enter")
+        pick("Phoenix")
         t.step(60)
         t.keys("f")
         t.step(2)
@@ -90,10 +105,14 @@ describe("creatures", function()
 
     it("show all ahead and the tour start and stop", function()
         fly()
-        for _, label in ipairs({ "Creatures: show all ahead", "Creatures: tour" }) do
-            t.keys(":", label, "Enter")
+        for _, label in ipairs({ "Show all ahead", "Tour" }) do
+            pick(label)
             t.step(60)
-            t.keys(":", label, "Enter")
+            t.keys(":", "Creatures", "Enter", label)
+            assert(t.screen():find(label .. "%s+%[on%]"), label .. " did not start")
+            t.keys("Enter", ":", "Creatures", "Enter", label)
+            assert(not t.screen():find(label .. "%s+%[on%]"), label .. " did not stop")
+            t.keys("Esc")
             t.step(2)
         end
     end)

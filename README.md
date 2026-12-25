@@ -22,13 +22,14 @@ aircraft of ttymap's flight plugin, `tps`, which ttymap fetches by default.
 
 ## Use
 
-Open the palette with `:`.
+Run **Creatures** from the `:` palette, then pick from its list; type to
+narrow it.
 
-| Command | What it does |
+| Pick | What it does |
 |---|---|
-| **Creature: Dragon** (and the others) | While you [fly](https://github.com/Kohei-Wada/ttymap/blob/main/docs/flight.md), it keeps you company; run it again to send it away |
-| **Creatures: show all ahead** | Holds the six animals in a row 250 m ahead of the camera, 120 m above the ground; run it again to clear them |
-| **Creatures: tour** | Sets them out in a row 700 m ahead and flies the camera round each in turn, naming it as it goes, about five minutes in all (the aurora and the meteors fill the sky, so they are left out); run it again to stop |
+| **Dragon** (and the others) | While you [fly](https://github.com/Kohei-Wada/ttymap/blob/main/docs/flight.md), it keeps you company; pick it again to send it away |
+| **Show all ahead** | Holds the six animals in a row 250 m ahead of the camera, 120 m above the ground; pick it again to clear them |
+| **Tour** | Sets them out in a row 700 m ahead and flies the camera round each in turn, naming it as it goes, about five minutes in all (the aurora and the meteors fill the sky, so they are left out); pick it again to stop |
 
 ### Ride the dragon
 
