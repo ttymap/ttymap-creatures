@@ -7,9 +7,7 @@ local M = { name = "Aurora" }
 local WIDTH, DROP, FRAMES = 4000, 700, 12
 
 -- The curtain's line at phase `p`: x across, y folding back and forth.
-local function line(p, x)
-    return 180 * math.sin(x / 520 + p) + 90 * math.sin(x / 190 - p * 1.7)
-end
+local function line(p, x) return 180 * math.sin(x / 520 + p) + 90 * math.sin(x / 190 - p * 1.7) end
 
 local function curtain(p, lower)
     local s = {}
@@ -52,7 +50,10 @@ function M.new(pinned)
         local t = A.t
         local lon, lat, alt, heading = kit.follow(A, f, pinned, 0, 3500, 1600, 0.3)
         local i = math.floor(t * 2) % FRAMES + 1
-        if i ~= A.i then sp.clear(); A.i = i end
+        if i ~= A.i then
+            sp.clear()
+            A.i = i
+        end
         local pose = { lon = lon, lat = lat, alt = alt, heading = heading, pitch = 0, roll = 0 }
         local glow = 0.75 + 0.25 * math.sin(t * 0.9)
         local g = string.format("#%02x%02x%02x", math.floor(40 * glow), math.floor(255 * glow), math.floor(150 * glow))
@@ -60,7 +61,12 @@ function M.new(pinned)
         sp.put("low", SH[i].low, "#1f8f6a", pose)
         sp.put("top", SH[i].top, "#ff5fd2", pose)
     end)
-    tps.on_change(function(f) if not f then sp.clear(); A.i = 0 end end)
+    tps.on_change(function(f)
+        if not f then
+            sp.clear()
+            A.i = 0
+        end
+    end)
     return tps.creature()
 end
 

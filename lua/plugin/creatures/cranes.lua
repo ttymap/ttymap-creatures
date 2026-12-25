@@ -14,12 +14,15 @@ local function body()
     wire.band(f, r1, r2)
     wire.cone(f, r2, v(0, 0.75, 0.05))
     wire.cone(f, r1, v(0, -0.85, -0.05))
-    wire.ring(s, r1); wire.ring(s, r2)
+    wire.ring(s, r1)
+    wire.ring(s, r2)
     -- long neck straight out ahead, then the head and bill
     wire.seg(s, v(0, 0.6, 0.05), v(0, 1.5, 0.12))
     wire.seg(s, v(0, 1.5, 0.12), v(0, 1.75, 0.12))
     -- legs trailing past the tail
-    for _, x in ipairs({ -0.05, 0.05 }) do wire.seg(s, v(x, -0.3, -0.1), v(x, -1.5, -0.15)) end
+    for _, x in ipairs({ -0.05, 0.05 }) do
+        wire.seg(s, v(x, -0.3, -0.1), v(x, -1.5, -0.15))
+    end
     return { s = s, f = f }
 end
 
@@ -48,10 +51,13 @@ local function wing(side, part)
     if part == "white" then
         wire.face(f, { root_f, mid_f, mid_b, root_b })
         wire.face(f, { mid_f, tip, mid_b })
-        wire.seg(s, root_f, mid_f); wire.seg(s, mid_f, tip)
+        wire.seg(s, root_f, mid_f)
+        wire.seg(s, mid_f, tip)
     else
         local trail = { root_b, v(side * 0.4, -0.55, 0), v(side * 0.9, -0.6, 0), v(side * 1.25, -0.35, 0), tip }
-        for k = 2, #trail do wire.seg(s, trail[k - 1], trail[k]) end
+        for k = 2, #trail do
+            wire.seg(s, trail[k - 1], trail[k])
+        end
         wire.face(f, { mid_b, v(side * 0.9, -0.6, 0), v(side * 1.25, -0.35, 0), tip })
         wire.face(f, { root_b, v(side * 0.4, -0.55, 0), v(side * 0.9, -0.6, 0), mid_b })
     end
@@ -80,8 +86,11 @@ function M.new(pinned)
         if pinned then
             lon, lat, alt = f.lon, f.lat, f.alt
         else
-            local tl, ta, tz = kit.place(f, -70 + 12 * math.sin(t * 0.21), 60 + 15 * math.sin(t * 0.13), 15 + 6 * math.sin(t * 0.3))
-            if not C.lon then C.lon, C.lat, C.alt = tl, ta, tz end
+            local tl, ta, tz =
+                kit.place(f, -70 + 12 * math.sin(t * 0.21), 60 + 15 * math.sin(t * 0.13), 15 + 6 * math.sin(t * 0.3))
+            if not C.lon then
+                C.lon, C.lat, C.alt = tl, ta, tz
+            end
             local k = math.min(1, dt * 1.5)
             C.lon, C.lat, C.alt = C.lon + (tl - C.lon) * k, C.lat + (ta - C.lat) * k, C.alt + (tz - C.alt) * k
             lon, lat, alt = C.lon, C.lat, C.alt
@@ -91,14 +100,20 @@ function M.new(pinned)
             local ph = t * 2.2 - i * 0.7
             local bob = math.sin(ph - 0.6) * 0.5
             local cl, ca, cz = kit.place(lead, p[1], p[2] + math.sin(t * 0.5 + i) * 0.8, bob)
-            local pose = function(roll) return { lon = cl, lat = ca, alt = cz, heading = f.heading, pitch = 0, roll = roll } end
+            local pose = function(roll)
+                return { lon = cl, lat = ca, alt = cz, heading = f.heading, pitch = 0, roll = roll }
+            end
             local flap = 30 * math.sin(ph)
-            for _, key in ipairs({ "body", "black", "crown" }) do sp.put(i .. key, SHAPES[key], COLOR[key], pose(0)) end
+            for _, key in ipairs({ "body", "black", "crown" }) do
+                sp.put(i .. key, SHAPES[key], COLOR[key], pose(0))
+            end
             sp.put(i .. "lw", SHAPES.lw, COLOR.body, pose(flap))
             sp.put(i .. "rw", SHAPES.rw, COLOR.body, pose(-flap))
         end
     end)
-    tps.on_change(function(f) if not f then sp.clear() end end)
+    tps.on_change(function(f)
+        if not f then sp.clear() end
+    end)
 
     return tps.creature()
 end

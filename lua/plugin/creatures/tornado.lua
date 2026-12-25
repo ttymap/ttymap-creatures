@@ -63,7 +63,9 @@ local function cloud()
             rings[k][i] = { 70 + w * math.cos(a), w * math.sin(a), H + p[2] - 10 }
         end
     end
-    for k = 2, #rings do wire.band(f, rings[k - 1], rings[k]) end
+    for k = 2, #rings do
+        wire.band(f, rings[k - 1], rings[k])
+    end
     wire.ring(s, rings[3])
     return { s = s, f = f }
 end
@@ -83,7 +85,9 @@ end
 local SH = { funnel = funnel(), cloud = cloud(), debris = debris() }
 -- the streaks wind round the leaning axis, so they turn by swapping frames
 local STREAKS = {}
-for i = 1, 8 do STREAKS[i] = streaks((i - 1) / 8 * math.pi / 3) end
+for i = 1, 8 do
+    STREAKS[i] = streaks((i - 1) / 8 * math.pi / 3)
+end
 
 function M.new(pinned)
     local tps = kit.hooks()
@@ -100,13 +104,31 @@ function M.new(pinned)
         end
         local base = { lon = lon, lat = lat, alt = alt, heading = heading, pitch = 0, roll = 0 }
         sp.put("cloud", SH.cloud, "#3d405b", base)
-        sp.put("funnel", SH.funnel, "#a3a6ad", { lon = lon, lat = lat, alt = alt, heading = heading, pitch = 0, roll = 1.5 * math.sin(t * 0.4) })
+        sp.put(
+            "funnel",
+            SH.funnel,
+            "#a3a6ad",
+            { lon = lon, lat = lat, alt = alt, heading = heading, pitch = 0, roll = 1.5 * math.sin(t * 0.4) }
+        )
         local k = math.floor(t * 10) % #STREAKS + 1
-        if k ~= T.k then sp.drop("streaks"); T.k = k end
+        if k ~= T.k then
+            sp.drop("streaks")
+            T.k = k
+        end
         sp.put("streaks", STREAKS[k], "#d9dbe1", base)
-        sp.put("debris", SH.debris, "#5b4636", { lon = lon, lat = lat, alt = alt, heading = (heading - t * 160) % 360, pitch = 0, roll = 0 })
+        sp.put(
+            "debris",
+            SH.debris,
+            "#5b4636",
+            { lon = lon, lat = lat, alt = alt, heading = (heading - t * 160) % 360, pitch = 0, roll = 0 }
+        )
     end)
-    tps.on_change(function(f) if not f then sp.clear(); T.k = nil end end)
+    tps.on_change(function(f)
+        if not f then
+            sp.clear()
+            T.k = nil
+        end
+    end)
     return tps.creature()
 end
 

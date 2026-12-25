@@ -5,7 +5,12 @@ local wire = kit.wire
 local M = { name = "Fireworks" }
 
 local PALETTE = {
-    { 255, 80, 80 }, { 255, 200, 60 }, { 120, 220, 255 }, { 190, 120, 255 }, { 120, 255, 140 }, { 255, 140, 220 },
+    { 255, 80, 80 },
+    { 255, 200, 60 },
+    { 120, 220, 255 },
+    { 190, 120, 255 },
+    { 120, 255, 140 },
+    { 255, 140, 220 },
 }
 local SKY = { 40, 80, 130 }
 local STARS = 42
@@ -51,11 +56,17 @@ function M.new(pinned)
         if F.t >= F.next then
             F.n = F.n + 1
             local spread = pinned and 90 or 220
-            local right, ahead = (math.random() * 2 - 1) * spread, pinned and (math.random() * 2 - 1) * 60 or 350 + math.random() * 200
+            local right, ahead =
+                (math.random() * 2 - 1) * spread, pinned and (math.random() * 2 - 1) * 60 or 350 + math.random() * 200
             local lon, lat, alt = kit.place(f, right, ahead, pinned and -120 or -60)
             F.shells[F.n] = {
-                lon = lon, lat = lat, alt = alt, born = F.t, heading = f.heading,
-                climb = 110 + math.random() * 70, size = 35 + math.random() * 30,
+                lon = lon,
+                lat = lat,
+                alt = alt,
+                born = F.t,
+                heading = f.heading,
+                climb = 110 + math.random() * 70,
+                size = 35 + math.random() * 30,
                 color = PALETTE[math.random(#PALETTE)],
             }
             F.next = F.t + 0.6 + math.random() * 1.2
@@ -84,7 +95,10 @@ function M.new(pinned)
         end
     end)
     tps.on_change(function(f)
-        if not f then sp.clear(); F.shells = {} end
+        if not f then
+            sp.clear()
+            F.shells = {}
+        end
     end)
     return tps.creature()
 end

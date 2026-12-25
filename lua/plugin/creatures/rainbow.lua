@@ -32,7 +32,9 @@ local function band(k)
 end
 
 local SH = {}
-for k = 1, #COLORS do SH[k] = band(k) end
+for k = 1, #COLORS do
+    SH[k] = band(k)
+end
 
 function M.new(pinned)
     local tps = kit.hooks()
@@ -48,7 +50,9 @@ function M.new(pinned)
             sp.put(k, SH[k], c, { lon = lon, lat = lat, alt = alt, heading = heading, pitch = 0, roll = 0 })
         end
     end)
-    tps.on_change(function(f) if not f then sp.clear() end end)
+    tps.on_change(function(f)
+        if not f then sp.clear() end
+    end)
     return tps.creature()
 end
 
