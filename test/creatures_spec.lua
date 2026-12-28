@@ -93,14 +93,17 @@ local function watch_lowest()
     end
 end
 
--- The dragon over a sea as wide as the world, flown down to the water.
-local function skim()
+local function pick(row) t.keys(":", "Creatures", "Enter", row, "Enter") end
+
+-- An aircraft over a sea as wide as the world, or south of `shore` if given,
+-- flown down to the water; with `creature`, it alone is watched.
+local function skim(aircraft, creature, shore)
     with_tps()
     ---@diagnostic disable-next-line: duplicate-set-field
-    ttymap.world.water = function() return true end
+    ttymap.world.water = function(_, lat) return not shore or lat < shore end
     t.ground(0)
     local lowest = watch_lowest()
-    require("plugin.tps").setup({ aircraft = { "plugin.creatures.aircraft.dragon" } })
+    require("plugin.tps").setup({ aircraft = aircraft and { aircraft } })
     require("plugin.creatures").setup()
     ttymap.map.set_camera({ lon = 139.85, lat = 35.45 })
     t.step()
@@ -112,11 +115,13 @@ local function skim()
         t.step()
         if tps.current().alt < 15 then break end
     end
-    assert(tps.current().alt < 15, "the dragon did not come down to the water: " .. tps.current().alt .. " m")
+    assert(tps.current().alt < 15, "the aircraft did not come down to the water: " .. tps.current().alt .. " m")
+    if creature then
+        lowest = watch_lowest()
+        pick(creature)
+    end
     return lowest
 end
-
-local function pick(row) t.keys(":", "Creatures", "Enter", row, "Enter") end
 
 local CREATURES = {
     { "dragon", "Dragon" },
@@ -196,7 +201,7 @@ describe("creatures", function()
         { "pulling up", { "K", "K", "K", "K", "K" } },
     }) do
         it("the dragon's body stays out of the water, skimming it " .. way[1], function()
-            local lowest = skim()
+            local lowest = skim("plugin.creatures.aircraft.dragon")
             local least = math.huge
             for i = 1, 600 do
                 if #way[2] > 0 and i % 30 == 1 then t.keys(table.unpack(way[2])) end
@@ -204,6 +209,36 @@ describe("creatures", function()
                 least = math.min(least, lowest())
             end
             assert(least >= 0, "the dragon went " .. string.format("%.1f", -least) .. " m under the water")
+        end)
+    end
+
+    for _, name in ipairs({ "Mothership", "Floating torii" }) do
+        for _, way in ipairs({ { "straight", {} }, { "turning", { "l", "l", "l", "l", "l" } } }) do
+            it(name .. " stays a metre over the water, the aircraft skimming it " .. way[1], function()
+                local lowest = skim(nil, name)
+                local least = math.huge
+                for i = 1, 900 do
+                    if #way[2] > 0 and i % 30 == 1 then t.keys(table.unpack(way[2])) end
+                    t.step()
+                    if i > 300 then least = math.min(least, lowest()) end
+                end
+                assert(least >= 0.99, name .. " came " .. string.format("%.1f", least) .. " m over the water")
+            end)
+        end
+
+        it(name .. " does not jump where the aircraft crosses a shore", function()
+            local lowest = skim(nil, name, 35.47)
+            local tps = require("plugin.tps")
+            t.step(120)
+            local last, most, least = lowest(), 0, math.huge
+            for _ = 1, 900 do
+                t.step()
+                local now = lowest()
+                most, least, last = math.max(most, math.abs(now - last)), math.min(least, now), now
+            end
+            assert(tps.current().lat > 35.47, "the aircraft did not cross the shore")
+            assert(most < 1, name .. " jumped " .. string.format("%.1f", most) .. " m in a frame at the shore")
+            assert(least >= 0.99, name .. " came " .. string.format("%.1f", least) .. " m over the shore")
         end)
     end
 

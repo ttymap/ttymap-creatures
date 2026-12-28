@@ -91,6 +91,7 @@ local BEAMS = {}
 for i = 1, 6 do
     BEAMS[i] = beam((i - 1) / 6)
 end
+local DEPTH = kit.depth(kit.corners(SH.saucer, SH.a, SH.b, table.unpack(BEAMS)), 0)
 
 function M.new(pinned)
     local tps = kit.hooks()
@@ -101,7 +102,7 @@ function M.new(pinned)
         U.t = U.t + dt
         local t = U.t
         local lon, lat, alt, heading = kit.follow(U, f, pinned, 0, 250, 260, 0.3)
-        alt = alt + 4 * math.sin(t * 0.3)
+        alt = kit.keep_up(alt + 4 * math.sin(t * 0.3), lon, lat, DEPTH)
         local pose = { lon = lon, lat = lat, alt = alt, heading = heading, pitch = 0, roll = 0 }
         sp.put("saucer", SH.saucer, GREY, pose)
         local spin = { lon = lon, lat = lat, alt = alt, heading = (heading + t * 25) % 360, pitch = 0, roll = 0 }
