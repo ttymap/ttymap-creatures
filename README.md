@@ -33,26 +33,10 @@ narrow it.
 
 ### Ride the dragon
 
-Add the dragon to the aircraft of the flight, then pick **Dragon** in *Fly*:
-
-```lua
-require("ttymap.pack").setup({
-    "ttymap/ttymap-creatures",
-    {
-        "Kohei-Wada/ttymap",
-        opts = {
-            tps = {
-                aircraft = {
-                    "plugin.tps.aircraft.airliner",
-                    "plugin.tps.aircraft.fighter",
-                    "plugin.tps.aircraft.drone",
-                    "plugin.creatures.aircraft.dragon",
-                },
-            },
-        },
-    },
-})
-```
+Pick **Dragon** in *Fly*: the plugin adds it to the flight's aircraft.
+`leave_out = { "dragon" }` in the flight's
+[settings](https://github.com/Kohei-Wada/ttymap/blob/main/docs/flight.md#settings)
+keeps it out.
 
 You sit on its head; its body, legs, pearl and tail follow the path you
 fly. The nearest camera step puts you between its antlers.

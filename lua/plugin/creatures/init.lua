@@ -331,6 +331,26 @@ local function open()
     })
 end
 
-function M.setup() ttymap.register_palette_command({ label = "Creatures", invoke = open }) end
+-- Is the flight on but not loaded yet? On a first start ttymap.pack
+-- fetches it in the background, maybe after this plugin.
+local function coming()
+    for _, p in ipairs(require("ttymap.pack").list().packages) do
+        for _, plugin in ipairs(p.plugins) do
+            if plugin.name == "tps" and plugin.state == "waiting" and p.state ~= "failed" then return true end
+        end
+    end
+    return false
+end
+
+function M.setup()
+    local wait
+    wait = ttymap.on_tick(function()
+        local tps = package.loaded["plugin.tps"]
+        if not tps and coming() then return end
+        wait:remove()
+        if tps then tps.bring("plugin.creatures.aircraft.dragon") end
+    end)
+    ttymap.register_palette_command({ label = "Creatures", invoke = open })
+end
 
 return M
