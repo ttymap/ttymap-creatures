@@ -188,6 +188,29 @@ describe("creatures", function()
         assert(models() == 0, models() .. " models left after the flight")
     end)
 
+    it("the dragon is in the flight without a word in its settings", function()
+        local models = fly()
+        require("plugin.tps").fly("dragon", { lon = 138.76, lat = 35.51 })
+        t.step(120)
+        assert(require("plugin.tps").current().id == "dragon", "flying something else")
+        assert(models() > 26, "the dragon's body did not follow: " .. models() .. " models")
+    end)
+
+    it("settings that name the dragon themselves still fly it, with no warning", function()
+        local models = fly({
+            aircraft = {
+                "plugin.tps.aircraft.airliner",
+                "plugin.tps.aircraft.fighter",
+                "plugin.tps.aircraft.drone",
+                "plugin.creatures.aircraft.dragon",
+            },
+        })
+        require("plugin.tps").fly("dragon", { lon = 138.76, lat = 35.51 })
+        t.step(120)
+        assert(require("plugin.tps").current().id == "dragon", "flying something else")
+        assert(models() > 26, "the dragon's body did not follow: " .. models() .. " models")
+    end)
+
     it("the dragon can be flown", function()
         local models = fly({ aircraft = { "plugin.creatures.aircraft.dragon" } })
         t.step(120)

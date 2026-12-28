@@ -1,8 +1,8 @@
 -- plugin.creatures.kit — what the creatures share: the wireframe helpers
--- of `plugin.tps.wire`, and stand-ins for `plugin.tps`'s hooks so that a
+-- of `ttymap.wire`, and stand-ins for `plugin.tps`'s hooks so that a
 -- creature can be stepped by a flight or by a fixed spot alike.
 
-local M = { wire = require("plugin.tps.wire") }
+local M = { wire = require("ttymap.wire") }
 local GAP = require("plugin.tps.plane").WATER_GAP or 1
 
 -- Hooks with `plugin.tps`'s `on_step` / `on_change` shape. `creature()`
