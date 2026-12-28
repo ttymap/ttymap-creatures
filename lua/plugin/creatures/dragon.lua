@@ -241,9 +241,8 @@ for i = 1, N do
     BODY[i] = (i % 2 == 0) and "#1f7a4d" or "#2d9a62"
 end
 local GOLD, HEAD, EYES = "#f4b400", "#38b277", "#ff3030"
--- what moves as one: the head whole, its gold and eyes for the head you ride, a segment with its legs
+-- what moves as one: the head whole, also the head you ride, and a segment with its legs
 SHAPES.whole = kit.join({ { SHAPES.head, HEAD, false }, { SHAPES.gold, GOLD }, { SHAPES.eyes, EYES } })
-SHAPES.crown = kit.join({ { SHAPES.gold, GOLD }, { SHAPES.eyes, EYES } })
 for i, shape in pairs(SHAPES.legs) do
     SHAPES.body[i] = kit.join({ { SHAPES.body[i], BODY[i] }, { shape, GOLD, false } })
 end
@@ -258,7 +257,6 @@ M.parts = {
     N = N,
     STEP = STEP,
     radius = radius,
-    HEAD = HEAD,
     PEARL = "#e8fbff",
 }
 

@@ -4,7 +4,6 @@ local plane = require("plugin.tps.plane")
 
 local P = require("plugin.creatures.dragon").parts
 local SHAPES, BODY, GOLD, N, STEP, radius = P.SHAPES, P.BODY, P.GOLD, P.N, P.STEP, P.radius
-local HEAD_GREEN = P.HEAD
 
 -- The body follows the head's path, drawn from the flight's own step.
 local R = { models = {}, t = 0 }
@@ -51,6 +50,48 @@ local function orient(a, b)
     return math.deg(math.atan(dx, dy)) % 360, math.deg(math.atan(dz, math.sqrt(dx * dx + dy * dy)))
 end
 
+local function corners(...)
+    local pts = {}
+    for _, shape in ipairs({ ... }) do
+        for _, list in ipairs({ shape.s, shape.f }) do
+            for _, c in ipairs(list) do
+                for i = 1, #c - 2, 3 do
+                    pts[#pts + 1] = { c[i], c[i + 1], c[i + 2] }
+                end
+            end
+        end
+    end
+    return pts
+end
+local LOW = {}
+for i = 1, N do
+    LOW[i] = i == N and corners(SHAPES.body[i], SHAPES.fin) or corners(SHAPES.body[i])
+end
+local PEARL = corners(SHAPES.pearl)
+local GAP = plane.WATER_GAP or 1
+
+-- Metres the lowest of `pts` reaches under the origin, pitched `pitch` degrees.
+local function depth(pts, pitch)
+    local sp, cp = math.sin(math.rad(pitch)), math.cos(math.rad(pitch))
+    local least = 0
+    for _, c in ipairs(pts) do
+        least = math.min(least, c[2] * sp + c[3] * cp)
+    end
+    return -least
+end
+
+-- The water's surface under `lon, lat` with the gap kept over it, or nil off the water.
+local function surface(lon, lat)
+    if not (ttymap.world.water and ttymap.world.water(lon, lat)) then return nil end
+    return math.max(ttymap.world.elevation(lon, lat) or 0, 0) + GAP
+end
+
+-- `alt` raised so `pts`, pitched `pitch` at `lon, lat`, stay over the water.
+local function lift(alt, lon, lat, pts, pitch)
+    local top = surface(lon, lat)
+    return top and math.max(alt, top + depth(pts, pitch)) or alt
+end
+
 local function cp(p)
     return { lon = p.lon, lat = p.lat, alt = p.alt, heading = p.heading, pitch = p.pitch, roll = p.roll }
 end
@@ -93,11 +134,15 @@ local function step(f)
             pts[i][3] + amp * 0.6 * math.cos(ph * 0.8),
         }
     end
-    local hp = { lon = f.lon, lat = f.lat, alt = f.alt, heading = f.heading, pitch = f.pitch, roll = f.roll }
-    put("crown", SHAPES.crown, GOLD, hp)
+    -- bend the body over the water first, so each segment's pitch follows the bend
+    for i = 1, N do
+        local lon, lat = tolla(pts[i])
+        pts[i][3] = lift(pts[i][3], lon, lat, LOW[i], 0)
+    end
     for i = 1, N do
         local hd, pt = orient(pts[i - 1], pts[i + 1])
         local lon, lat, alt = tolla(pts[i])
+        alt = lift(alt, lon, lat, LOW[i], pt)
         local p = { lon = lon, lat = lat, alt = alt, heading = hd, pitch = pt, roll = 0 }
         put("b" .. i, SHAPES.body[i], BODY[i], cp(p))
         if i == N then put("fin", SHAPES.fin, GOLD, cp(p)) end
@@ -112,6 +157,7 @@ local function step(f)
             q.lat = q.lat + n / 111320
             q.alt = q.alt + z + y * math.sin(pp)
             q.heading = (t * 60) % 360
+            q.alt = lift(q.alt, q.lon, q.lat, PEARL, q.pitch)
             put("pearl", SHAPES.pearl, "#e8fbff", q)
         end
     end
@@ -130,9 +176,11 @@ end
 
 local spec = plane.aircraft({
     name = "Dragon",
-    color = HEAD_GREEN,
-    shape = SHAPES.head.s,
-    faces = SHAPES.head.f,
+    -- the whole head, so the flight keeps its beard and whiskers over the water too
+    color = GOLD,
+    shape = SHAPES.whole.s,
+    faces = SHAPES.whole.f,
+    face_colors = SHAPES.whole.c,
     span = 30,
     body = 10,
     chase = { 45, 90, 180 },

@@ -51,6 +51,71 @@ local function fly(tps_opts)
     return models
 end
 
+-- The lowest metre above sea any of the models reaches, each posed as the 3D view poses it.
+local function watch_lowest()
+    local live = {}
+    local add = ttymap.map.add_model
+    ---@diagnostic disable-next-line: duplicate-set-field
+    ttymap.map.add_model = function(spec)
+        -- the flight's spray, unlit, lies on the water
+        if spec.unlit then return add(spec) end
+        local pts = {}
+        for _, list in ipairs({ spec.segments or {}, spec.faces or {} }) do
+            for _, c in ipairs(list) do
+                for i = 1, #c - 2, 3 do
+                    pts[#pts + 1] = { c[i], c[i + 1], c[i + 2] }
+                end
+            end
+        end
+        local h, m = add(spec), { pts = pts, pose = spec }
+        function m.set(_, pose)
+            m.pose = pose
+            return h:set(pose)
+        end
+        function m.remove()
+            live[m] = nil
+            return h:remove()
+        end
+        live[m] = true
+        return m
+    end
+    return function()
+        local least = math.huge
+        for m in pairs(live) do
+            local p = m.pose
+            local sr, cr = math.sin(math.rad(p.roll or 0)), math.cos(math.rad(p.roll or 0))
+            local sp, cp = math.sin(math.rad(p.pitch or 0)), math.cos(math.rad(p.pitch or 0))
+            for _, c in ipairs(m.pts) do
+                least = math.min(least, p.alt + c[2] * sp + (c[3] * cr - c[1] * sr) * cp)
+            end
+        end
+        return least
+    end
+end
+
+-- The dragon over a sea as wide as the world, flown down to the water.
+local function skim()
+    with_tps()
+    ---@diagnostic disable-next-line: duplicate-set-field
+    ttymap.world.water = function() return true end
+    t.ground(0)
+    local lowest = watch_lowest()
+    require("plugin.tps").setup({ aircraft = { "plugin.creatures.aircraft.dragon" } })
+    require("plugin.creatures").setup()
+    ttymap.map.set_camera({ lon = 139.85, lat = 35.45 })
+    t.step()
+    t.keys("f")
+    t.step(60)
+    local tps = require("plugin.tps")
+    for i = 1, 3600 do
+        if i % 20 == 1 then t.keys("J", "J", "J", "J", "J") end
+        t.step()
+        if tps.current().alt < 15 then break end
+    end
+    assert(tps.current().alt < 15, "the dragon did not come down to the water: " .. tps.current().alt .. " m")
+    return lowest
+end
+
 local function pick(row) t.keys(":", "Creatures", "Enter", row, "Enter") end
 
 local CREATURES = {
@@ -124,6 +189,23 @@ describe("creatures", function()
         assert(require("plugin.tps").current().id == "dragon", "flying something else")
         assert(models() > 26, "the dragon's body did not follow: " .. models() .. " models")
     end)
+
+    for _, way in ipairs({
+        { "straight", {} },
+        { "turning", { "l", "l", "l", "l", "l" } },
+        { "pulling up", { "K", "K", "K", "K", "K" } },
+    }) do
+        it("the dragon's body stays out of the water, skimming it " .. way[1], function()
+            local lowest = skim()
+            local least = math.huge
+            for i = 1, 600 do
+                if #way[2] > 0 and i % 30 == 1 then t.keys(table.unpack(way[2])) end
+                t.step()
+                least = math.min(least, lowest())
+            end
+            assert(least >= 0, "the dragon went " .. string.format("%.1f", -least) .. " m under the water")
+        end)
+    end
 
     it("show all ahead and the tour start and stop", function()
         fly()
