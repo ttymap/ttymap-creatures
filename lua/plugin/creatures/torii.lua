@@ -107,6 +107,7 @@ end
 local RED, BLACK = "#d7261e", "#1b1b1b"
 local SHAPE =
     kit.join({ { rock(), "#6c757d", false }, { gate(), RED }, { kasagi(), BLACK, false }, { tablet(), BLACK, false } })
+local LOW = kit.corners(SHAPE)
 
 function M.new(pinned)
     local tps = kit.hooks()
@@ -117,13 +118,14 @@ function M.new(pinned)
         G.t = G.t + dt
         local t = G.t
         local lon, lat, alt, heading = kit.follow(G, f, pinned, -120, 300, 10, 0.3)
+        local roll = 1.2 * math.sin(t * 0.37)
         local pose = {
             lon = lon,
             lat = lat,
-            alt = alt + 2 * math.sin(t * 0.5),
+            alt = kit.keep_up(alt + 2 * math.sin(t * 0.5), lon, lat, kit.depth(LOW, 0, roll)),
             heading = (heading + 90 + 4 * math.sin(t * 0.13)) % 360,
             pitch = 0,
-            roll = 1.2 * math.sin(t * 0.37),
+            roll = roll,
         }
         sp.put("torii", SHAPE, RED, pose)
     end)

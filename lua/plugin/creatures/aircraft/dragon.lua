@@ -1,6 +1,7 @@
 -- plugin.creatures.aircraft.dragon — an aircraft for the flight: you ride the head of an eastern
 -- dragon, and its body, legs, pearl and tail follow the path you fly.
 local plane = require("plugin.tps.plane")
+local kit = require("plugin.creatures.kit")
 
 local P = require("plugin.creatures.dragon").parts
 local SHAPES, BODY, GOLD, N, STEP, radius = P.SHAPES, P.BODY, P.GOLD, P.N, P.STEP, P.radius
@@ -50,46 +51,16 @@ local function orient(a, b)
     return math.deg(math.atan(dx, dy)) % 360, math.deg(math.atan(dz, math.sqrt(dx * dx + dy * dy)))
 end
 
-local function corners(...)
-    local pts = {}
-    for _, shape in ipairs({ ... }) do
-        for _, list in ipairs({ shape.s, shape.f }) do
-            for _, c in ipairs(list) do
-                for i = 1, #c - 2, 3 do
-                    pts[#pts + 1] = { c[i], c[i + 1], c[i + 2] }
-                end
-            end
-        end
-    end
-    return pts
-end
 local LOW = {}
 for i = 1, N do
-    LOW[i] = i == N and corners(SHAPES.body[i], SHAPES.fin) or corners(SHAPES.body[i])
+    LOW[i] = i == N and kit.corners(SHAPES.body[i], SHAPES.fin) or kit.corners(SHAPES.body[i])
 end
-local PEARL = corners(SHAPES.pearl)
-local GAP = plane.WATER_GAP or 1
-
--- Metres the lowest of `pts` reaches under the origin, pitched `pitch` degrees.
-local function depth(pts, pitch)
-    local sp, cp = math.sin(math.rad(pitch)), math.cos(math.rad(pitch))
-    local least = 0
-    for _, c in ipairs(pts) do
-        least = math.min(least, c[2] * sp + c[3] * cp)
-    end
-    return -least
-end
-
--- The water's surface under `lon, lat` with the gap kept over it, or nil off the water.
-local function surface(lon, lat)
-    if not (ttymap.world.water and ttymap.world.water(lon, lat)) then return nil end
-    return math.max(ttymap.world.elevation(lon, lat) or 0, 0) + GAP
-end
+local PEARL = kit.corners(SHAPES.pearl)
 
 -- `alt` raised so `pts`, pitched `pitch` at `lon, lat`, stay over the water.
 local function lift(alt, lon, lat, pts, pitch)
-    local top = surface(lon, lat)
-    return top and math.max(alt, top + depth(pts, pitch)) or alt
+    local top = kit.surface(lon, lat)
+    return top and math.max(alt, top + kit.depth(pts, pitch)) or alt
 end
 
 local function cp(p)

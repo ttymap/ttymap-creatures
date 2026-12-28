@@ -3,6 +3,7 @@
 -- creature can be stepped by a flight or by a fixed spot alike.
 
 local M = { wire = require("plugin.tps.wire") }
+local GAP = require("plugin.tps.plane").WATER_GAP or 1
 
 -- Hooks with `plugin.tps`'s `on_step` / `on_change` shape. `creature()`
 -- turns what was hooked into `{ step = fn(f, frame), clear = fn() }`.
@@ -134,6 +135,44 @@ function M.follow(S, f, pinned, right, ahead, up, rate)
     S.lon, S.lat, S.alt = S.lon + (tl - S.lon) * k, S.lat + (ta - S.lat) * k, S.alt + (tz - S.alt) * k
     S.heading = (S.heading + ((f.heading - S.heading + 540) % 360 - 180) * k) % 360
     return S.lon, S.lat, S.alt, S.heading
+end
+
+-- The corners of `...`'s lines and faces, as `{ x, y, z }`.
+function M.corners(...)
+    local pts = {}
+    for _, shape in ipairs({ ... }) do
+        for _, list in ipairs({ shape.s, shape.f }) do
+            for _, c in ipairs(list) do
+                for i = 1, #c - 2, 3 do
+                    pts[#pts + 1] = { c[i], c[i + 1], c[i + 2] }
+                end
+            end
+        end
+    end
+    return pts
+end
+
+-- Metres the lowest of `pts` reaches under the origin, pitched `pitch` and rolled `roll` degrees.
+function M.depth(pts, pitch, roll)
+    local sp, cp = math.sin(math.rad(pitch)), math.cos(math.rad(pitch))
+    local sr, cr = math.sin(math.rad(roll or 0)), math.cos(math.rad(roll or 0))
+    local least = 0
+    for _, c in ipairs(pts) do
+        least = math.min(least, c[2] * sp + (c[3] * cr - c[1] * sr) * cp)
+    end
+    return -least
+end
+
+-- The water's surface under `lon, lat` with the gap kept over it, or nil off the water.
+function M.surface(lon, lat)
+    if not (ttymap.world.water and ttymap.world.water(lon, lat)) then return nil end
+    return math.max(ttymap.world.elevation(lon, lat) or 0, 0) + GAP
+end
+
+-- `alt` raised so a shape reaching `depth` under it keeps the gap over the
+-- water or the ground at `lon, lat`, the same on both sides of a shore.
+function M.keep_up(alt, lon, lat, depth)
+    return math.max(alt, math.max(ttymap.world.elevation(lon, lat) or 0, 0) + GAP + depth)
 end
 
 -- A tube along `pts` with `r` the radius at each point, as faces.
