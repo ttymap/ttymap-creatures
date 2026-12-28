@@ -53,14 +53,14 @@ end
 
 local LOW = {}
 for i = 1, N do
-    LOW[i] = i == N and kit.corners(SHAPES.body[i], SHAPES.fin) or kit.corners(SHAPES.body[i])
+    LOW[i] = i == N and kit.floor(SHAPES.body[i], SHAPES.fin) or kit.floor(SHAPES.body[i])
 end
-local PEARL = kit.corners(SHAPES.pearl)
+local PEARL = kit.floor(SHAPES.pearl)
 
--- `alt` raised so `pts`, pitched `pitch` at `lon, lat`, stay over the water.
-local function lift(alt, lon, lat, pts, pitch)
-    local top = kit.surface(lon, lat)
-    return top and math.max(alt, top + kit.depth(pts, pitch)) or alt
+-- `alt` raised so a shape with `floor`, pitched `pitch` at `lon, lat`, stays over the water.
+local function lift(alt, lon, lat, floor, pitch)
+    if not ttymap.world.water(lon, lat) then return alt end
+    return kit.keep_up(alt, lon, lat, floor, pitch)
 end
 
 local function cp(p)
