@@ -107,7 +107,7 @@ end
 local RED, BLACK = "#d7261e", "#1b1b1b"
 local SHAPE =
     kit.join({ { rock(), "#6c757d", false }, { gate(), RED }, { kasagi(), BLACK, false }, { tablet(), BLACK, false } })
-local LOW = kit.corners(SHAPE)
+local FLOOR = kit.floor(SHAPE)
 
 function M.new(pinned)
     local tps = kit.hooks()
@@ -122,7 +122,7 @@ function M.new(pinned)
         local pose = {
             lon = lon,
             lat = lat,
-            alt = kit.keep_up(alt + 2 * math.sin(t * 0.5), lon, lat, kit.depth(LOW, 0, roll)),
+            alt = kit.keep_up(alt + 2 * math.sin(t * 0.5), lon, lat, FLOOR, 0, roll),
             heading = (heading + 90 + 4 * math.sin(t * 0.13)) % 360,
             pitch = 0,
             roll = roll,
